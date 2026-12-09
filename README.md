@@ -1,97 +1,144 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Cook & Keep
 
-# Getting Started
+**Discover recipes, save your favourites and keep your own notes and photos of how they turned out.**
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+Cook & Keep is a React Native (CLI) discovery app built for IN3210 Assignment 2.
+Users sign in, browse recipes from [TheMealDB](https://www.themealdb.com/api.php) by category or name, open full recipe details and save favourites. The **twist feature** lets them attach a short personal note and a photo (camera or gallery) to any favourite. Both persist across restarts and can be edited or removed.
 
-## Step 1: Start Metro
+> Demo account: **`emilys` / `emilyspass`** (DummyJSON)
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+---
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+## Features
 
-```sh
-# Using npm
-npm start
+| Area | What it does |
+| --- | --- |
+| **Authentication** | Login and registration with react-hook-form + Zod validation. DummyJSON `/auth/login`; registration is simulated with `/users/add` and redirects to Login. The session (tokens) is stored in the **iOS Keychain / Android Keystore** via `react-native-keychain`. The user's name is shown in the Home header and on Profile. Logout clears everything. |
+| **Navigation** | Separate auth flow and app flow, bottom tabs (Discover, Favourites, Profile), Home → Details and Favourites → Details stacks. All route params are typed; Details receives only `mealId`. |
+| **Home** | Category chips, debounced search, responsive card grid (2–4 columns), pull-to-refresh, loading / error (Retry) / empty states. |
+| **Details** | Loads its own data by id: hero image, category/area/tags, ingredients, numbered method, YouTube/source links, favourite toggle. |
+| **Favourites** | Toggle from cards and Details, Favourites tab with remove, persisted per user in AsyncStorage, tab badge. |
+| **Twist: note & photo** | Validated note (max 280 chars) and a photo from camera or gallery on every favourite. Shown on Details and previewed in the list. Edit/remove both. Permission denial, "don't ask again" and missing camera are all handled. |
+| **Bonus: dark mode** | Dark mode / "match device" switches on Profile, remembered after restart. |
+| **Quality** | TypeScript throughout, feature-based folders, ESLint with 0 errors/warnings, 54 Jest tests, 2 Maestro E2E flows. |
 
-# OR using Yarn
-yarn start
-```
+## Screenshots
 
-## Step 2: Build and run your app
+_Add screenshots here (Login, Home, Details with note & photo, Favourites, Profile in dark mode)._
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+---
 
-### Android
+## Getting started
 
-```sh
-# Using npm
-npm run android
+### Prerequisites
 
-# OR using Yarn
-yarn android
-```
+- Node.js ≥ 22.11, JDK 17+ (21 works)
+- Android Studio with the Android SDK and an emulator (or a device with USB debugging)
+- `ANDROID_HOME` set (usually `%LOCALAPPDATA%\Android\Sdk` on Windows) with `platform-tools` on your `PATH`
+- macOS + Xcode + CocoaPods for iOS
 
-### iOS
+### Install and run
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+```bash
+npm install
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+# Android
+npm start          # Metro bundler (keep it running)
+npm run android    # in a second terminal
 
-```sh
-bundle install
-```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
-bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
+# iOS (macOS only)
+cd ios && bundle install && bundle exec pod install && cd ..
 npm run ios
-
-# OR using Yarn
-yarn ios
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+### Scripts
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+| Command | Purpose |
+| --- | --- |
+| `npm run typecheck` | TypeScript (`tsc --noEmit`) |
+| `npm run lint` | ESLint |
+| `npm test` | Jest unit + integration tests |
+| `npm run check` | All three of the above |
+| `npm run e2e` | Maestro flows in `.maestro/` (needs [Maestro](https://maestro.mobile.dev) and a running app) |
+| `npm run format` | Prettier |
 
-## Step 3: Modify your app
+---
 
-Now that you have successfully run the app, let's make changes!
+## Project structure
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+```
+src/
+  app/            store, typed hooks, listener middleware, bootstrap thunk
+  components/ui/  shared UI kit: AppText, Button, IconButton, TextField, StateView, Screen, Banner, Icon
+  hooks/          shared hooks (debounce, responsive grid columns)
+  navigation/     navigators + typed param lists + navigation theme
+  services/       infrastructure: secure storage (Keychain), AsyncStorage wrapper, HTTP error helpers
+  theme/          design tokens (colours, spacing, typography, radius) + ThemeProvider
+  features/
+    auth/         authApi (RTK Query), authSlice, thunks, Zod schemas, Login/Register screens
+    meals/        mealsApi (RTK Query), mappers, MealCard/CategoryChips/SearchBar, Home/Details screens
+    favourites/   favouritesSlice, persistence, listeners, FavouriteButton/Row, Favourites screen
+    notes/        twist: permissions, photo picker & files, note editor, PersonalNotesSection
+    settings/     settingsSlice (theme), persistence, Profile screen
+```
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+Each feature owns its API, state, components and screens. Pure logic (mappers, schemas, persistence parsing, permission flow) lives in separate files with no native imports, so it can be unit tested directly.
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+### How data flows
 
-## Congratulations! :tada:
+```
+Screen ──dispatch──▶ thunk / RTK Query ──▶ API (TheMealDB, DummyJSON)
+   ▲                        │
+   └──── useAppSelector ◀── Redux store ──▶ listener middleware ──▶ AsyncStorage / file system
+```
 
-You've successfully run and modified your React Native App. :partying_face:
+- **Server data** (recipes, user profile) goes through **RTK Query**, which handles caching, loading/error flags and refetching.
+- **Client state** (session, favourites, notes, theme) lives in **slices**.
+- **Side effects** (saving to storage, deleting photo files) are handled by the **listener middleware**, so reducers stay pure.
 
-### Now what?
+---
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+## Key decisions
 
-# Troubleshooting
+> _Draft. Rewrite each point in your own words before submitting; the brief requires your own explanation._
 
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+### 1. RTK Query for API data, slices + listener middleware for app state
+TheMealDB and DummyJSON calls use RTK Query. Each endpoint gives `isLoading`, `isError`, `currentData` and `refetch` for free, which map directly onto the loading / error-with-retry / empty states the brief asks for. Results are cached by argument, so switching back to a category or reopening a recipe needs no new request. Writing the same logic by hand with thunks would have meant a lot of repeated `pending/fulfilled/rejected` code. Thunks are still used where several steps must happen in order (sign in → Keychain → load favourites → show tabs). Persistence is done in listener middleware: one listener reacts to any favourite/note/photo action and saves, instead of every screen remembering to save.
 
-# Learn More
+### 2. Secure session storage, split from normal storage
+Tokens go **only** into the Keychain/Keystore through `react-native-keychain` (`WHEN_UNLOCKED_THIS_DEVICE_ONLY`). AsyncStorage holds only non-sensitive data: favourites, notes and the theme. On launch the app reads the session from the Keychain and opens straight away with the saved profile. It then checks the token against `/auth/me` in the background. If the token has expired it tries the refresh token once, and if that fails it signs the user out. Network errors are ignored, so the app still opens offline.
 
-To learn more about React Native, take a look at the following resources:
+### 3. Feature-based folders
+Code is grouped by feature (`auth`, `meals`, `favourites`, `notes`, `settings`) rather than by type (all screens together, all reducers together). Everything needed to understand or change "favourites" is in one folder. Cross-cutting pieces (UI kit, theme tokens, storage wrappers) live outside `features/`.
 
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+### 4. How the twist (note & photo) works
+- Notes and photos are stored **inside the favourite entry**, so they persist and are removed together with it. Removing a favourite that has a note or photo asks for confirmation first.
+- The image picker returns a file in a temporary cache that the OS may clear, so the photo is **copied into the app's documents folder**.
+- Only the **file name** is saved, not the full path, because the iOS app container path changes between installs/updates. The full URI is rebuilt when the photo is displayed.
+- A listener deletes the old file when a photo is replaced or removed, or when its favourite is removed, so no orphan files are left behind.
+- **Permissions:** `check` first, then `request` only if still askable. *Denied* → an explanation with "Try again". *Blocked* (don't ask again / iOS denied once) → a message with **Open Settings**. *Unavailable* (no camera) → a suggestion to use the gallery. On Android 13+ the gallery uses the system Photo Picker, which needs no permission. On Android 12 and below, `READ_EXTERNAL_STORAGE` is requested.
+
+### 5. Favourites are per user
+Favourites are saved under `cookandkeep:favourites:<userId>` and loaded when a session starts, before the tabs appear. On logout they are cleared from memory but kept on the device, so another account on the same phone never sees someone else's notes and photos.
+
+---
+
+## Testing
+
+- **Jest (54 tests)**: Zod validation rules, API error messages, TheMealDB mappers, favourites reducer/selectors (including note & photo), persistence parsing, permission flow, photo file naming, note validation, theme settings, and an **integration test** of the real store and listeners with mocked storage.
+- **Maestro**: `.maestro/login.yaml` (validation → wrong password → login → restart keeps session → logout) and `.maestro/favourite-note.yaml` (save recipe → add note → restart → note still there).
+
+```bash
+npm run check
+```
+
+## Known limitations
+
+- DummyJSON does not store new users, so after registering you must sign in with a demo account. The app explains this after sign-up.
+- Favourites, notes and photos are stored on the device only (there is no backend sync).
+- TheMealDB's free API has no pagination, so each category loads in one request.
+
+## Credits
+
+- Recipes: [TheMealDB](https://www.themealdb.com) · Auth: [DummyJSON](https://dummyjson.com) · Icons: [Feather](https://feathericons.com)
+- See [AI_USAGE.md](AI_USAGE.md) for how AI tools were used.

@@ -1,0 +1,39 @@
+# AI usage
+
+> _Draft. Check every statement, add your own examples, and rewrite it in your own words before submitting._
+
+## Tools used
+
+- **Claude Code (Claude Opus)** in the terminal, used as a pair programmer throughout the project.
+
+## What I used AI for
+
+| Area | How AI helped | What I did |
+| --- | --- | --- |
+| Planning | Proposed the app idea, feature list, folder structure and commit plan from the brief | Chose the toolchain (React Native CLI), the bonus (dark mode) and the app name; decided to build feature by feature |
+| Scaffolding | Created the RN CLI project and installed libraries | Created the GitHub repo and connected the remote myself |
+| Feature code | Generated the first version of each feature (auth, navigation, home, details, favourites, notes/photo, dark mode) | Reviewed each feature commit, ran the app on the emulator, asked for changes |
+| Tests | Wrote Jest tests and Maestro flows | Ran them and checked they test real behaviour |
+| Docs | Drafted README and this file | Rewrote "Key decisions" in my own words |
+
+## Cases where the AI's output was corrected or changed
+
+1. **App name.** The AI suggested "Rasa". I wanted an English name that describes the app, so I asked for alternatives and chose **Cook & Keep**: *cook* the recipe, *keep* your notes and photos.
+
+2. **Bonus feature.** The AI recommended a Reanimated heart animation. I chose a **persisted dark mode toggle** instead, because it fits the theme-token system and is useful to users.
+
+3. **Git setup.** Instead of letting the AI configure git, I created the GitHub repository and set the upstream myself, so the history is on my account.
+
+4. **Fixes found while checking the AI's code** (each caught by `tsc`, ESLint or Jest and then fixed):
+   - It first used `baseUrl` in `tsconfig.json`. TypeScript 6 deprecates this, so it was changed to a `paths`-only alias.
+   - It wrapped `TextField` in `forwardRef`, which no longer type-checks with React 19. It now takes `ref` as a normal prop.
+   - A validation test helper kept the **last** Zod error per field, but react-hook-form shows the **first**. The helper was fixed so the tests check what users actually see.
+   - Jest could not parse Immer's ES-module build used by Redux Toolkit. `transformIgnorePatterns` was extended.
+   - The photo feature originally stored the full file path. It now stores only the **file name**, because on iOS the app's documents path changes between installs.
+
+5. _(Add at least one change **you** made after reviewing the code, e.g. a validation rule, a wording change, a layout fix on your device, and explain why.)_
+
+## How I made sure I understand the code
+
+- I reviewed each feature commit before moving on.
+- I can explain the data flow (screen → RTK Query/thunk → store → listener → storage), how the token is stored in the Keychain, and how the note/photo feature persists files. The demo video includes a narrated code walkthrough.
