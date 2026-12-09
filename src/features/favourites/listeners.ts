@@ -1,10 +1,24 @@
 import { isAnyOf } from '@reduxjs/toolkit';
 import type { AppStartListening } from '@/app/listenerMiddleware';
-import { favouriteAdded, favouriteRemoved } from './favouritesSlice';
+import {
+  favouriteAdded,
+  favouriteRemoved,
+  noteDeleted,
+  noteSaved,
+  photoDeleted,
+  photoSet,
+} from './favouritesSlice';
 import { saveFavourites } from './favouritesStorage';
 
 /** Actions that change favourites because of something the user did. */
-export const favouritesChanged = isAnyOf(favouriteAdded, favouriteRemoved);
+export const favouritesChanged = isAnyOf(
+  favouriteAdded,
+  favouriteRemoved,
+  noteSaved,
+  noteDeleted,
+  photoSet,
+  photoDeleted,
+);
 
 /**
  * Saves favourites to AsyncStorage whenever the user changes them.

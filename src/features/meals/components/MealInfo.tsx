@@ -48,8 +48,14 @@ function Section({
   );
 }
 
+interface MealInfoProps {
+  meal: MealDetail;
+  /** Rendered between the title block and the ingredients. */
+  afterHeader?: React.ReactNode;
+}
+
 /** Title, tags, ingredients, method and links of a recipe. */
-export function MealInfo({ meal }: { meal: MealDetail }) {
+export function MealInfo({ meal, afterHeader }: MealInfoProps) {
   const { colors, spacing, radius } = useTheme();
 
   return (
@@ -66,6 +72,8 @@ export function MealInfo({ meal }: { meal: MealDetail }) {
           ))}
         </View>
       </View>
+
+      {afterHeader}
 
       <Section title={`Ingredients (${meal.ingredients.length})`}>
         <View

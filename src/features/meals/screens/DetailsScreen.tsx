@@ -3,6 +3,7 @@ import { Image, ScrollView, StyleSheet, View } from 'react-native';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { StateView } from '@/components/ui';
 import { FavouriteButton } from '@/features/favourites/components/FavouriteButton';
+import { PersonalNotesSection } from '@/features/notes/components/PersonalNotesSection';
 import type { DetailsParams } from '@/navigation/types';
 import { getErrorMessage } from '@/services/http/errors';
 import { useTheme } from '@/theme';
@@ -74,7 +75,10 @@ export function DetailsScreen() {
         accessibilityLabel={`Photo of ${meal.name}`}
       />
       <View style={[styles.body, { padding: spacing.lg, gap: spacing.xl }]}>
-        <MealInfo meal={meal} />
+        <MealInfo
+          meal={meal}
+          afterHeader={<PersonalNotesSection meal={meal} />}
+        />
       </View>
     </ScrollView>
   );

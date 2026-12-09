@@ -5,6 +5,10 @@ import reducer, {
   favouriteRemoved,
   favouritesLoaded,
   FavouritesState,
+  noteDeleted,
+  noteSaved,
+  photoDeleted,
+  photoSet,
   selectFavouritesList,
   selectIsFavourite,
 } from '../favouritesSlice';
@@ -66,5 +70,35 @@ describe('favouritesSlice', () => {
       '52900',
       '52772',
     ]);
+  });
+
+  describe('personal note & photo', () => {
+    const saved = () => reducer(empty, favouriteAdded(curry));
+
+    it('saves (trimmed), edits and deletes a note', () => {
+      let state = reducer(saved(), noteSaved({ id: '52772', note: ' Yum ' }));
+      expect(state.items['52772'].note).toBe('Yum');
+      state = reducer(state, noteSaved({ id: '52772', note: 'Even better' }));
+      expect(state.items['52772'].note).toBe('Even better');
+      state = reducer(state, noteDeleted('52772'));
+      expect(state.items['52772'].note).toBeUndefined();
+    });
+
+    it('sets, replaces and removes a photo', () => {
+      let state = reducer(
+        saved(),
+        photoSet({ id: '52772', photoFile: 'a.jpg' }),
+      );
+      state = reducer(state, photoSet({ id: '52772', photoFile: 'b.jpg' }));
+      expect(state.items['52772'].photoFile).toBe('b.jpg');
+      state = reducer(state, photoDeleted('52772'));
+      expect(state.items['52772'].photoFile).toBeUndefined();
+    });
+
+    it('ignores notes and photos for meals that are not favourites', () => {
+      let state = reducer(empty, noteSaved({ id: 'x', note: 'hi' }));
+      state = reducer(state, photoSet({ id: 'x', photoFile: 'a.jpg' }));
+      expect(state).toEqual(empty);
+    });
   });
 });

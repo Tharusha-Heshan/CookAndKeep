@@ -34,8 +34,10 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string></string>
+	<key>NSCameraUsageDescription</key>
+	<string>Cook &amp; Keep uses the camera so you can take a photo of a dish you cooked and attach it to a favourite recipe.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Cook &amp; Keep needs access to your photos so you can attach a picture of your dish to a favourite recipe.</string>
 	<key>RCTNewArchEnabled</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

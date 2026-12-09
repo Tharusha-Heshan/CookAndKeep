@@ -7,6 +7,7 @@ import { useTheme } from '@/theme';
 import { FavouriteRow } from '../components/FavouriteRow';
 import { favouriteRemoved, selectFavouritesList } from '../favouritesSlice';
 import type { Favourite } from '../types';
+import { confirmRemoveFavourite } from '../utils/confirmRemove';
 
 export function FavouritesScreen({
   navigation,
@@ -21,7 +22,10 @@ export function FavouritesScreen({
   );
 
   const remove = useCallback(
-    (favourite: Favourite) => dispatch(favouriteRemoved(favourite.id)),
+    (favourite: Favourite) =>
+      confirmRemoveFavourite(favourite, () =>
+        dispatch(favouriteRemoved(favourite.id)),
+      ),
     [dispatch],
   );
 

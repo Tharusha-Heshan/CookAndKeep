@@ -19,6 +19,8 @@ const favouriteSchema = z.object({
   category: z.string().optional(),
   area: z.string().optional(),
   addedAt: z.number(),
+  note: z.string().optional(),
+  photoFile: z.string().optional(),
 });
 
 export function serializeFavourites(items: Record<string, Favourite>): string {

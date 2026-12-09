@@ -4,6 +4,7 @@ import authReducer from '@/features/auth/authSlice';
 import favouritesReducer from '@/features/favourites/favouritesSlice';
 import { registerFavouritesListeners } from '@/features/favourites/listeners';
 import { mealsApi } from '@/features/meals/api/mealsApi';
+import { registerNotesListeners } from '@/features/notes/listeners';
 import { listenerMiddleware, startAppListening } from './listenerMiddleware';
 
 export const rootReducer = combineReducers({
@@ -28,6 +29,7 @@ export function setupStore(preloadedState?: Partial<RootState>) {
 }
 
 registerFavouritesListeners(startAppListening);
+registerNotesListeners(startAppListening);
 
 export const store = setupStore();
 
