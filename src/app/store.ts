@@ -1,11 +1,14 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import { authApi } from '@/features/auth/api/authApi';
 import authReducer from '@/features/auth/authSlice';
+import favouritesReducer from '@/features/favourites/favouritesSlice';
+import { registerFavouritesListeners } from '@/features/favourites/listeners';
 import { mealsApi } from '@/features/meals/api/mealsApi';
-import { listenerMiddleware } from './listenerMiddleware';
+import { listenerMiddleware, startAppListening } from './listenerMiddleware';
 
 export const rootReducer = combineReducers({
   auth: authReducer,
+  favourites: favouritesReducer,
   [authApi.reducerPath]: authApi.reducer,
   [mealsApi.reducerPath]: mealsApi.reducer,
 });
@@ -23,6 +26,8 @@ export function setupStore(preloadedState?: Partial<RootState>) {
         .concat(authApi.middleware, mealsApi.middleware),
   });
 }
+
+registerFavouritesListeners(startAppListening);
 
 export const store = setupStore();
 

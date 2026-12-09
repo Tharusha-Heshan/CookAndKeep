@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import { skipToken } from '@reduxjs/toolkit/query';
 import { AppText, StateView } from '@/components/ui';
+import { FavouriteButton } from '@/features/favourites/components/FavouriteButton';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useGridColumns } from '@/hooks/useGridColumns';
 import type { HomeScreenProps } from '@/navigation/types';
@@ -70,7 +71,12 @@ export function HomeScreen({ navigation }: HomeScreenProps<'Home'>) {
 
   const renderItem = useCallback(
     ({ item }: { item: MealSummary }) => (
-      <MealCard meal={item} width={cardWidth} onPress={openDetails} />
+      <MealCard
+        meal={item}
+        width={cardWidth}
+        onPress={openDetails}
+        accessory={<FavouriteButton meal={item} />}
+      />
     ),
     [cardWidth, openDetails],
   );

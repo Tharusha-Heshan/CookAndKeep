@@ -1,6 +1,8 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Feather } from '@react-native-vector-icons/feather';
+import { useAppSelector } from '@/app/hooks';
+import { selectFavouritesCount } from '@/features/favourites/favouritesSlice';
 import { ProfileScreen } from '@/features/settings/screens/ProfileScreen';
 import { useTheme } from '@/theme';
 import { FavouritesStack } from './FavouritesStack';
@@ -26,6 +28,7 @@ const TAB_ICONS: Record<keyof AppTabParamList, ReturnType<typeof tabIcon>> = {
 
 export function AppTabs() {
   const { colors } = useTheme();
+  const favouritesCount = useAppSelector(selectFavouritesCount);
 
   return (
     <Tab.Navigator
@@ -44,7 +47,12 @@ export function AppTabs() {
       <Tab.Screen
         name="FavouritesTab"
         component={FavouritesStack}
-        options={{ title: 'Favourites', headerShown: false }}
+        options={{
+          title: 'Favourites',
+          headerShown: false,
+          tabBarBadge: favouritesCount > 0 ? favouritesCount : undefined,
+          tabBarBadgeStyle: { backgroundColor: colors.accent },
+        }}
       />
       <Tab.Screen
         name="ProfileTab"

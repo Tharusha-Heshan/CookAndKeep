@@ -2,6 +2,7 @@ import React, { useLayoutEffect } from 'react';
 import { Image, ScrollView, StyleSheet, View } from 'react-native';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { StateView } from '@/components/ui';
+import { FavouriteButton } from '@/features/favourites/components/FavouriteButton';
 import type { DetailsParams } from '@/navigation/types';
 import { getErrorMessage } from '@/services/http/errors';
 import { useTheme } from '@/theme';
@@ -29,7 +30,10 @@ export function DetailsScreen() {
 
   useLayoutEffect(() => {
     if (meal) {
-      navigation.setOptions({ title: meal.name });
+      navigation.setOptions({
+        title: meal.name,
+        headerRight: () => <FavouriteButton meal={meal} />,
+      });
     }
   }, [navigation, meal]);
 

@@ -1,4 +1,6 @@
 import { createAppAsyncThunk } from '@/app/hooks';
+import { favouritesLoaded } from '@/features/favourites/favouritesSlice';
+import { loadFavourites } from '@/features/favourites/favouritesStorage';
 import { getErrorMessage, getErrorStatus } from '@/services/http/errors';
 import {
   clearSession,
@@ -21,6 +23,8 @@ import type { LoginRequest, StoredSession } from './types';
 const beginSession = createAppAsyncThunk(
   'auth/beginSession',
   async (session: StoredSession, { dispatch }) => {
+    // Load this user's saved favourites before showing the tabs.
+    dispatch(favouritesLoaded(await loadFavourites(session.user.id)));
     dispatch(
       sessionStarted({ token: session.accessToken, user: session.user }),
     );
