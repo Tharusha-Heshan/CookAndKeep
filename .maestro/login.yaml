@@ -1,0 +1,55 @@
+# E2E: validation errors, wrong password, then a successful login and logout.
+# Run with: maestro test .maestro/login.yaml
+appId: com.cookandkeep
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+
+# Empty form shows validation messages
+- tapOn:
+    id: "login-submit"
+- assertVisible: "Username is required"
+- assertVisible: "Password is required"
+
+# Wrong password shows the server error
+- tapOn:
+    id: "login-username"
+- inputText: "emilys"
+- tapOn:
+    id: "login-password"
+- inputText: "wrongpass"
+- hideKeyboard
+- tapOn:
+    id: "login-submit"
+- extendedWaitUntil:
+    visible:
+      id: "login-error"
+    timeout: 15000
+
+# Correct password signs in and greets the user by name
+- tapOn:
+    id: "login-password"
+- eraseText: 20
+- inputText: "emilyspass"
+- hideKeyboard
+- tapOn:
+    id: "login-submit"
+- extendedWaitUntil:
+    visible: "Hi, Emily"
+    timeout: 15000
+
+# Session survives a restart (token is in the Keychain/Keystore)
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Hi, Emily"
+    timeout: 15000
+
+# Logout returns to the login screen
+- tapOn: "Profile"
+- tapOn:
+    id: "logout-button"
+- tapOn: "Log out"
+- assertVisible:
+    id: "login-submit"

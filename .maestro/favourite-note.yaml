@@ -1,0 +1,55 @@
+# E2E: save a recipe, add a personal note, and check it persists after restart.
+# Run with: maestro test .maestro/favourite-note.yaml
+appId: com.cookandkeep
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- tapOn:
+    id: "login-username"
+- inputText: "emilys"
+- tapOn:
+    id: "login-password"
+- inputText: "emilyspass"
+- hideKeyboard
+- tapOn:
+    id: "login-submit"
+- extendedWaitUntil:
+    visible: "Hi, Emily"
+    timeout: 15000
+
+# Open the first recipe in the default category
+- extendedWaitUntil:
+    visible:
+      id: "meal-list"
+    timeout: 15000
+- tapOn:
+    id: "meal-card-.*"
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: "details-title"
+    timeout: 15000
+
+# Save it from the notes section and write a note
+- scrollUntilVisible:
+    element:
+      id: "notes-locked"
+    direction: DOWN
+- tapOn: "Save to favourites"
+- tapOn:
+    id: "note-add"
+- inputText: "Less chilli next time"
+- hideKeyboard
+- tapOn:
+    id: "note-save"
+- assertVisible: "Less chilli next time"
+
+# Note survives an app restart and shows in the Favourites tab
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Hi, Emily"
+    timeout: 15000
+- tapOn: "Favourites"
+- assertVisible: "Less chilli next time"
