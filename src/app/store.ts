@@ -1,11 +1,13 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import { authApi } from '@/features/auth/api/authApi';
 import authReducer from '@/features/auth/authSlice';
+import { mealsApi } from '@/features/meals/api/mealsApi';
 import { listenerMiddleware } from './listenerMiddleware';
 
 export const rootReducer = combineReducers({
   auth: authReducer,
   [authApi.reducerPath]: authApi.reducer,
+  [mealsApi.reducerPath]: mealsApi.reducer,
 });
 
 export type RootState = ReturnType<typeof rootReducer>;
@@ -18,7 +20,7 @@ export function setupStore(preloadedState?: Partial<RootState>) {
     middleware: getDefaultMiddleware =>
       getDefaultMiddleware()
         .prepend(listenerMiddleware.middleware)
-        .concat(authApi.middleware),
+        .concat(authApi.middleware, mealsApi.middleware),
   });
 }
 
