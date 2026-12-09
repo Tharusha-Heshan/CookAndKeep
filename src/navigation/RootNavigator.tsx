@@ -1,4 +1,5 @@
 import React from 'react';
+import { StyleSheet, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useAppSelector } from '@/app/hooks';
@@ -22,7 +23,11 @@ export function RootNavigator() {
   const status = useAppSelector(selectAuthStatus);
 
   if (status === 'booting') {
-    return <StateView kind="loading" message="Getting your kitchen ready…" />;
+    return (
+      <View style={[styles.flex, { backgroundColor: theme.colors.background }]}>
+        <StateView kind="loading" message="Getting your kitchen ready…" />
+      </View>
+    );
   }
 
   return (
@@ -37,3 +42,5 @@ export function RootNavigator() {
     </NavigationContainer>
   );
 }
+
+const styles = StyleSheet.create({ flex: { flex: 1 } });

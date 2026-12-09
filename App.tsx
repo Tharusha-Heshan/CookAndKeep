@@ -1,20 +1,21 @@
 import React, { useEffect } from 'react';
-import { StatusBar, useColorScheme } from 'react-native';
+import { StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Provider } from 'react-redux';
-import { store } from '@/app/store';
+import { bootstrapApp } from '@/app/bootstrap';
 import { useAppDispatch } from '@/app/hooks';
-import { restoreSession } from '@/features/auth/authThunks';
+import { store } from '@/app/store';
+import { useResolvedScheme } from '@/features/settings/hooks/useResolvedScheme';
 import { RootNavigator } from '@/navigation/RootNavigator';
 import { ThemeProvider } from '@/theme';
 
 function AppContent() {
   const dispatch = useAppDispatch();
-  const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
+  const scheme = useResolvedScheme();
 
-  // On launch, resume the session saved in the Keychain (or show login).
+  // Load the saved theme, then resume the session from the Keychain.
   useEffect(() => {
-    dispatch(restoreSession());
+    dispatch(bootstrapApp());
   }, [dispatch]);
 
   return (

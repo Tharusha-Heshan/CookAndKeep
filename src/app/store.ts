@@ -5,11 +5,14 @@ import favouritesReducer from '@/features/favourites/favouritesSlice';
 import { registerFavouritesListeners } from '@/features/favourites/listeners';
 import { mealsApi } from '@/features/meals/api/mealsApi';
 import { registerNotesListeners } from '@/features/notes/listeners';
+import { registerSettingsListeners } from '@/features/settings/listeners';
+import settingsReducer from '@/features/settings/settingsSlice';
 import { listenerMiddleware, startAppListening } from './listenerMiddleware';
 
 export const rootReducer = combineReducers({
   auth: authReducer,
   favourites: favouritesReducer,
+  settings: settingsReducer,
   [authApi.reducerPath]: authApi.reducer,
   [mealsApi.reducerPath]: mealsApi.reducer,
 });
@@ -30,6 +33,7 @@ export function setupStore(preloadedState?: Partial<RootState>) {
 
 registerFavouritesListeners(startAppListening);
 registerNotesListeners(startAppListening);
+registerSettingsListeners(startAppListening);
 
 export const store = setupStore();
 
