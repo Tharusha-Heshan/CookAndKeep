@@ -4,7 +4,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Provider } from 'react-redux';
 import { store } from '@/app/store';
 import { useAppDispatch } from '@/app/hooks';
-import { signedOut } from '@/features/auth/authSlice';
+import { restoreSession } from '@/features/auth/authThunks';
 import { RootNavigator } from '@/navigation/RootNavigator';
 import { ThemeProvider } from '@/theme';
 
@@ -12,9 +12,9 @@ function AppContent() {
   const dispatch = useAppDispatch();
   const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
 
-  // Temporary: session restore from the Keychain is added with the auth feature.
+  // On launch, resume the session saved in the Keychain (or show login).
   useEffect(() => {
-    dispatch(signedOut());
+    dispatch(restoreSession());
   }, [dispatch]);
 
   return (
