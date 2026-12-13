@@ -1,8 +1,8 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { GreetingHeader } from '@/features/auth/components/GreetingHeader';
 import { HomeScreen } from '@/features/meals/screens/HomeScreen';
 import { DetailsScreen } from '@/features/meals/screens/DetailsScreen';
+import { detailsOptions } from './detailsOptions';
 import type { HomeStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<HomeStackParamList>();
@@ -13,12 +13,13 @@ export function HomeStack() {
       <Stack.Screen
         name="Home"
         component={HomeScreen}
-        options={{ headerTitle: GreetingHeader }}
+        // The screen draws its own large title (PageHeader).
+        options={{ headerShown: false }}
       />
       <Stack.Screen
         name="Details"
         component={DetailsScreen}
-        options={{ title: 'Recipe' }}
+        options={detailsOptions}
       />
     </Stack.Navigator>
   );

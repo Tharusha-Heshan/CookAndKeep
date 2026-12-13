@@ -2,6 +2,7 @@ import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { FavouritesScreen } from '@/features/favourites/screens/FavouritesScreen';
 import { DetailsScreen } from '@/features/meals/screens/DetailsScreen';
+import { detailsOptions } from './detailsOptions';
 import type { FavouritesStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<FavouritesStackParamList>();
@@ -13,12 +14,13 @@ export function FavouritesStack() {
       <Stack.Screen
         name="Favourites"
         component={FavouritesScreen}
-        options={{ title: 'My cookbook' }}
+        // The screen draws its own large title (PageHeader).
+        options={{ headerShown: false }}
       />
       <Stack.Screen
         name="Details"
         component={DetailsScreen}
-        options={{ title: 'Recipe' }}
+        options={detailsOptions}
       />
     </Stack.Navigator>
   );

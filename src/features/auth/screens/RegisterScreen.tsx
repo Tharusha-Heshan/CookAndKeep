@@ -86,7 +86,7 @@ export function RegisterScreen({ navigation }: AuthScreenProps<'Register'>) {
 
   return (
     <Screen scroll edges={['bottom']} contentStyle={{ gap: spacing.lg }}>
-      <AppText color="textMuted">
+      <AppText color="textSecondary">
         Create an account to start saving recipes, notes and photos.
       </AppText>
       {serverError ? <Banner tone="error" message={serverError} /> : null}

@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Switch, View } from 'react-native';
 import { AppText, Icon, IconName } from '@/components/ui';
-import { MIN_TOUCH, useTheme } from '@/theme';
+import { MIN_TOUCH, palettes, useTheme } from '@/theme';
 
 interface Props {
   icon: IconName;
@@ -27,9 +27,9 @@ export function SettingRow({
     <View
       style={[styles.row, { gap: spacing.md, paddingVertical: spacing.sm }]}
     >
-      <Icon name={icon} color="primary" />
+      <Icon name={icon} color="textSecondary" />
       <View style={styles.text}>
-        <AppText variant="label">{title}</AppText>
+        <AppText>{title}</AppText>
         {description ? (
           <AppText variant="caption" color="textMuted">
             {description}
@@ -41,8 +41,8 @@ export function SettingRow({
         value={value}
         onValueChange={onValueChange}
         accessibilityLabel={title}
-        trackColor={{ true: colors.primary, false: colors.border }}
-        thumbColor={colors.surface}
+        trackColor={{ true: colors.primary, false: colors.textMuted }}
+        thumbColor={palettes.light.surface}
       />
     </View>
   );

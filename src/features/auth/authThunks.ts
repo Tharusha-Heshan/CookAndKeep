@@ -1,6 +1,8 @@
 import { createAppAsyncThunk } from '@/app/hooks';
 import { favouritesLoaded } from '@/features/favourites/favouritesSlice';
 import { loadFavourites } from '@/features/favourites/favouritesStorage';
+import { notesLoaded } from '@/features/notes/notesSlice';
+import { loadNotes } from '@/features/notes/notesStorage';
 import { getErrorMessage, getErrorStatus } from '@/services/http/errors';
 import {
   clearSession,
@@ -23,7 +25,10 @@ import type { LoginRequest, StoredSession } from './types';
 const beginSession = createAppAsyncThunk(
   'auth/beginSession',
   async (session: StoredSession, { dispatch }) => {
-    // Load this user's saved favourites before showing the tabs.
+    // Load this user's favourites and notes before showing the tabs.
+    // Notes first: it may move old notes off the stored favourites.
+    const notes = await loadNotes(session.user.id);
+    dispatch(notesLoaded(notes));
     dispatch(favouritesLoaded(await loadFavourites(session.user.id)));
     dispatch(
       sessionStarted({ token: session.accessToken, user: session.user }),

@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { Alert, Image, StyleSheet, View } from 'react-native';
+import { Alert, Image, ScrollView, StyleSheet, View } from 'react-native';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
-import { selectFavouritesList } from '@/features/favourites/favouritesSlice';
-import { AppText, Button, Icon, Screen } from '@/components/ui';
+import { AppText, Button, Icon, PageHeader } from '@/components/ui';
 import { selectUser } from '@/features/auth/authSlice';
 import { signOut } from '@/features/auth/authThunks';
+import { selectFavouritesList } from '@/features/favourites/favouritesSlice';
+import { selectNotesStats } from '@/features/notes/notesSlice';
 import { useTheme } from '@/theme';
 import { SettingRow } from '../components/SettingRow';
 import { useResolvedScheme } from '../hooks/useResolvedScheme';
@@ -18,25 +19,12 @@ export function ProfileScreen() {
   const themeMode = useAppSelector(selectThemeMode);
   const scheme = useResolvedScheme();
   const favourites = useAppSelector(selectFavouritesList);
+  const noteStats = useAppSelector(selectNotesStats);
   const stats = [
-    { icon: 'heart', label: 'Saved', value: favourites.length },
-    {
-      icon: 'edit-3',
-      label: 'Notes',
-      value: favourites.filter(f => f.note).length,
-    },
-    {
-      icon: 'camera',
-      label: 'Photos',
-      value: favourites.filter(f => f.photoFile).length,
-    },
-  ] as const;
-
-  const cardStyle = {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-  };
+    { label: 'Saved', value: favourites.length },
+    { label: 'Notes', value: noteStats.notes },
+    { label: 'Photos', value: noteStats.photos },
+  ];
 
   const confirmLogout = () =>
     Alert.alert('Log out?', 'You will need to sign in again.', [
@@ -52,105 +40,123 @@ export function ProfileScreen() {
     ]);
 
   return (
-    <Screen scroll edges={[]} contentStyle={{ gap: spacing.xl }}>
-      <View
-        style={[
-          styles.card,
-          {
-            backgroundColor: colors.surface,
-            borderRadius: radius.lg,
-            padding: spacing.xl,
-            gap: spacing.sm,
-          },
-        ]}
-      >
-        {user?.image ? (
-          <Image
-            source={{ uri: user.image }}
-            style={[styles.avatar, { backgroundColor: colors.surfaceAlt }]}
-            accessibilityIgnoresInvertColors
-          />
-        ) : (
-          <View style={[styles.avatar, { backgroundColor: colors.surfaceAlt }]}>
-            <Icon name="user" size={36} color="textMuted" />
-          </View>
-        )}
-        <AppText variant="title" testID="profile-name">
-          {user ? `${user.firstName} ${user.lastName}` : ''}
-        </AppText>
-        <AppText color="textMuted">@{user?.username}</AppText>
-        <View style={[styles.row, { gap: spacing.xs }]}>
-          <Icon name="mail" size={16} color="textMuted" />
-          <AppText variant="caption" color="textMuted">
-            {user?.email}
-          </AppText>
-        </View>
-      </View>
-
-      <View style={[styles.stats, cardStyle]}>
-        {stats.map(s => (
-          <View
-            key={s.label}
-            style={[styles.stat, { gap: spacing.xxs }]}
-            accessible
-            accessibilityLabel={`${s.value} ${s.label}`}
-          >
-            <Icon name={s.icon} color="primary" />
-            <AppText variant="title">{s.value}</AppText>
-            <AppText variant="caption" color="textMuted">
-              {s.label}
+    <ScrollView
+      style={{ backgroundColor: colors.background }}
+      contentContainerStyle={{ paddingBottom: spacing.xxl }}
+    >
+      <PageHeader title="Profile" />
+      <View style={[styles.content, { padding: spacing.lg, gap: spacing.xl }]}>
+        {/* ---------- Who ---------- */}
+        <View style={[styles.row, { gap: spacing.lg }]}>
+          {user?.image ? (
+            <Image
+              source={{ uri: user.image }}
+              style={[styles.avatar, { backgroundColor: colors.surfaceAlt }]}
+              accessibilityIgnoresInvertColors
+            />
+          ) : (
+            <View
+              style={[styles.avatar, { backgroundColor: colors.surfaceAlt }]}
+            >
+              <Icon name="user" size={28} color="textMuted" />
+            </View>
+          )}
+          <View style={styles.flex}>
+            <AppText variant="title" testID="profile-name">
+              {user ? `${user.firstName} ${user.lastName}` : ''}
+            </AppText>
+            <AppText color="textSecondary">@{user?.username}</AppText>
+            <AppText variant="caption" color="textMuted" numberOfLines={1}>
+              {user?.email}
             </AppText>
           </View>
-        ))}
-      </View>
+        </View>
 
-      <View style={[cardStyle, { gap: spacing.xs }]}>
-        <AppText variant="subtitle" accessibilityRole="header">
-          Appearance
-        </AppText>
-        <SettingRow
-          testID="dark-mode-switch"
-          icon={scheme === 'dark' ? 'moon' : 'sun'}
-          title="Dark mode"
-          description="Saved on this device"
-          value={scheme === 'dark'}
-          onValueChange={on =>
-            dispatch(themeModeChanged(on ? 'dark' : 'light'))
-          }
-        />
-        <SettingRow
-          icon="smartphone"
-          title="Match device setting"
-          description="Follow your phone's light/dark mode"
-          value={themeMode === 'system'}
-          onValueChange={on =>
-            dispatch(themeModeChanged(on ? 'system' : scheme))
-          }
+        {/* ---------- Numbers ---------- */}
+        <View
+          style={[
+            styles.stats,
+            { backgroundColor: colors.surfaceAlt, borderRadius: radius.lg },
+          ]}
+        >
+          {stats.map((s, i) => (
+            <View
+              key={s.label}
+              style={[
+                styles.stat,
+                {
+                  paddingVertical: spacing.lg,
+                  borderLeftWidth: i === 0 ? 0 : StyleSheet.hairlineWidth,
+                  borderLeftColor: colors.border,
+                },
+              ]}
+              accessible
+              accessibilityLabel={`${s.value} ${s.label}`}
+            >
+              <AppText variant="display" style={styles.figure}>
+                {s.value}
+              </AppText>
+              <AppText variant="caption" color="textSecondary">
+                {s.label}
+              </AppText>
+            </View>
+          ))}
+        </View>
+
+        {/* ---------- Appearance ---------- */}
+        <View style={{ gap: spacing.xs }}>
+          <AppText variant="title" accessibilityRole="header">
+            Appearance
+          </AppText>
+          <SettingRow
+            testID="dark-mode-switch"
+            icon={scheme === 'dark' ? 'moon' : 'sun'}
+            title="Dark mode"
+            description="Saved on this device"
+            value={scheme === 'dark'}
+            onValueChange={on =>
+              dispatch(themeModeChanged(on ? 'dark' : 'light'))
+            }
+          />
+          <View style={[styles.hairline, { backgroundColor: colors.border }]} />
+          <SettingRow
+            icon="smartphone"
+            title="Match device setting"
+            description="Follow your phone's light or dark mode"
+            value={themeMode === 'system'}
+            onValueChange={on =>
+              dispatch(themeModeChanged(on ? 'system' : scheme))
+            }
+          />
+        </View>
+
+        <Button
+          testID="logout-button"
+          title="Log out"
+          icon="log-out"
+          variant="danger"
+          loading={signingOut}
+          onPress={confirmLogout}
         />
       </View>
-
-      <Button
-        testID="logout-button"
-        title="Log out"
-        icon="log-out"
-        variant="danger"
-        loading={signingOut}
-        onPress={confirmLogout}
-      />
-    </Screen>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { alignItems: 'center' },
+  flex: { flex: 1 },
+  content: { width: '100%', maxWidth: 640, alignSelf: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center' },
   avatar: {
-    width: 96,
-    height: 96,
-    borderRadius: 48,
+    width: 72,
+    height: 72,
+    borderRadius: 36,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  row: { flexDirection: 'row', alignItems: 'center' },
-  stats: { flexDirection: 'row', justifyContent: 'space-around' },
-  stat: { alignItems: 'center', minWidth: 72 },
+  stats: { flexDirection: 'row' },
+  stat: { flex: 1, alignItems: 'center' },
+  figure: { fontVariant: ['tabular-nums'] },
+  // Starts under the label: icon (20) + gap (12).
+  hairline: { height: StyleSheet.hairlineWidth, marginLeft: 32 },
 });
