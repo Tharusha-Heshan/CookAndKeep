@@ -98,11 +98,7 @@ Taken on an Android emulator (API 37) with the demo account.
 
 ## Demo video
 
-The video has two parts: the app flow (about 1 minute), then a narrated code walkthrough (about 2 minutes).
-
-**Watch it here:** _add the video link_
-
-The walkthrough script, with the file and lines shown for each topic, is in [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
+[Watch the demo video on Google Drive](https://drive.google.com/file/d/1ysRTs7JPoWzsJLga11y3bpayrXdbpg_q/view?usp=sharing) (under 3 minutes). It has two parts: the app flow, then a narrated code walkthrough.
 
 ---
 
@@ -140,20 +136,11 @@ npm run ios
 | `npm run e2e` | Maestro flows in `.maestro/` (needs [Maestro](https://maestro.mobile.dev) and a running app) |
 | `npm run format` | Prettier |
 
-### Windows: "path too long" build errors
-
-If the Android build fails with errors about paths longer than 260 characters, the project folder is too deep. Either move it to a short path (for example `C:\dev\CookAndKeep`), or map it to a drive letter for the build only:
-
-```powershell
-subst K: "C:\path\to\CookAndKeep"
-cd K:\android; .\gradlew assembleDebug
-```
-
-Start Metro from the real folder, not from the `K:` drive.
-
 ---
 
-## Project structure
+## Architecture overview
+
+### Project structure
 
 ```
 src/
@@ -176,15 +163,56 @@ Each feature owns its API, state, components and screens. Pure logic (mappers, s
 
 ### How data flows
 
-```
-Screen ──dispatch──▶ thunk / RTK Query ──▶ API (TheMealDB, DummyJSON)
-   ▲                        │
-   └──── useAppSelector ◀── Redux store ──▶ listener middleware ──▶ AsyncStorage / file system
+```mermaid
+flowchart LR
+    UI["Screens and components<br/>(React Native)"]
+
+    subgraph Redux["Redux Toolkit store"]
+        direction TB
+        RTKQ["RTK Query<br/>mealsApi, authApi"]
+        Thunks["Thunks<br/>sign in, restore session"]
+        Slices["Slices<br/>auth, favourites, notes, settings"]
+        Listeners["Listener middleware"]
+    end
+
+    subgraph Remote["Public APIs"]
+        direction TB
+        MealDB[("TheMealDB<br/>recipes")]
+        Dummy[("DummyJSON<br/>login, register")]
+    end
+
+    subgraph Device["On the device"]
+        direction TB
+        Keychain[("Keychain / Keystore<br/>auth token")]
+        Async[("AsyncStorage<br/>favourites, notes, theme")]
+        Files[("Documents folder<br/>note photos")]
+    end
+
+    UI -- "dispatch / hooks" --> RTKQ
+    UI -- "dispatch" --> Thunks
+    RTKQ -- "HTTP" --> MealDB
+    RTKQ -- "HTTP" --> Dummy
+    Thunks --> Keychain
+    Thunks --> Slices
+    Slices -- "useAppSelector" --> UI
+    RTKQ -- "data, loading, error" --> UI
+    Slices -- "on change" --> Listeners
+    Listeners --> Async
+    Listeners --> Files
 ```
 
 - **Server data** (recipes, user profile) goes through **RTK Query**, which handles caching, loading/error flags and refetching.
 - **Client state** (session, favourites, notes, theme) lives in **slices**.
 - **Side effects** (saving to storage, deleting photo files) are handled by the **listener middleware**, so reducers stay pure.
+
+### State management
+
+The app uses **Redux Toolkit with RTK Query**:
+- RTK Query handles all API calls (TheMealDB, DummyJSON).
+- Slices hold app state: auth, favourites, notes and settings.
+- Thunks are used only where steps must run in order, such as sign-in.
+
+Why I chose this is explained in [Key decision 1](#1-i-used-rtk-query-for-api-calls-and-plain-slices-for-app-state).
 
 ---
 
