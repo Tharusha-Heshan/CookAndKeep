@@ -1,7 +1,7 @@
 import React, { memo } from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 import { useAppSelector } from '@/app/hooks';
-import { AppText, Icon, IconButton } from '@/components/ui';
+import { AppText, Icon, IconButton, PressableScale } from '@/components/ui';
 import type { MealSummary } from '@/features/meals/types';
 import { thumbnail } from '@/features/meals/utils/mappers';
 import { selectNoteById } from '@/features/notes/notesSlice';
@@ -23,25 +23,29 @@ interface Props {
  * the stock image.
  */
 function CookbookRowBase({ meal, onPress, onRemove, testPrefix }: Props) {
-  const { colors, spacing, radius } = useTheme();
+  const { colors, spacing, radius, shadows } = useTheme();
   const note = useAppSelector(s => selectNoteById(s, meal.id));
   const ownPhoto = note?.photos[note.photos.length - 1];
   const subtitle = [meal.category, meal.area].filter(Boolean).join(' · ');
 
   return (
-    <Pressable
+    <PressableScale
       testID={`${testPrefix}-row-${meal.id}`}
       onPress={() => onPress(meal.id)}
+      pressedScale={0.98}
       accessibilityRole="button"
       accessibilityLabel={meal.name}
       accessibilityHint="Opens the recipe"
-      style={({ pressed }) => [
+      style={[
         styles.row,
         {
-          paddingVertical: spacing.md,
+          padding: spacing.sm,
+          paddingRight: onRemove ? 0 : spacing.lg,
           gap: spacing.lg,
-          opacity: pressed ? 0.7 : 1,
+          backgroundColor: colors.surface,
+          borderRadius: radius.lg,
         },
+        shadows.sm,
       ]}
     >
       <View>
@@ -51,7 +55,7 @@ function CookbookRowBase({ meal, onPress, onRemove, testPrefix }: Props) {
           }}
           style={[
             styles.thumb,
-            { borderRadius: radius.lg, backgroundColor: colors.surfaceAlt },
+            { borderRadius: radius.md, backgroundColor: colors.surfaceAlt },
           ]}
           accessibilityIgnoresInvertColors
         />
@@ -61,7 +65,7 @@ function CookbookRowBase({ meal, onPress, onRemove, testPrefix }: Props) {
               styles.badge,
               {
                 backgroundColor: colors.primary,
-                borderColor: colors.background,
+                borderColor: colors.surface,
                 paddingHorizontal: spacing.xs,
                 gap: 2,
               },
@@ -76,7 +80,7 @@ function CookbookRowBase({ meal, onPress, onRemove, testPrefix }: Props) {
         ) : null}
       </View>
       <View style={[styles.text, { gap: spacing.xxs }]}>
-        <AppText variant="label" numberOfLines={2}>
+        <AppText variant="subtitle" numberOfLines={2}>
           {meal.name}
         </AppText>
         {subtitle ? (
@@ -86,7 +90,7 @@ function CookbookRowBase({ meal, onPress, onRemove, testPrefix }: Props) {
         ) : null}
         {note?.text ? (
           <View style={[styles.noteRow, { gap: spacing.xs }]}>
-            <Icon name="edit-3" size={12} color="textMuted" />
+            <Icon name="edit-3" size={12} color="primaryText" />
             <AppText
               variant="caption"
               color="textSecondary"
@@ -107,7 +111,7 @@ function CookbookRowBase({ meal, onPress, onRemove, testPrefix }: Props) {
           onPress={() => onRemove(meal.id)}
         />
       ) : null}
-    </Pressable>
+    </PressableScale>
   );
 }
 
