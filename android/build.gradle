@@ -18,4 +18,15 @@ buildscript {
     }
 }
 
+// Some libraries (e.g. react-native-image-picker) hard-code an older compileSdk.
+// Force every Android library module to compile against the app's SDK instead.
+// Must stay above the rootproject plugin, which evaluates subprojects early.
+subprojects { sub ->
+    sub.afterEvaluate {
+        if (sub.plugins.hasPlugin("com.android.library")) {
+            sub.android.compileSdkVersion rootProject.ext.compileSdkVersion
+        }
+    }
+}
+
 apply plugin: "com.facebook.react.rootproject"
