@@ -6,7 +6,7 @@ import { Icon, PressableScale } from '@/components/ui';
 import { MIN_TOUCH, palettes, shadows } from '@/theme';
 
 /** Same size as the favourite button it sits opposite. */
-const SIZE = 36;
+const SIZE = 40;
 
 /** White round back button that stays readable on top of a photo. */
 function BackButton() {
@@ -18,12 +18,20 @@ function BackButton() {
       pressedScale={0.9}
       accessibilityRole="button"
       accessibilityLabel="Back"
-      style={[styles.button, shadows.sm]}
+      style={[styles.button, shadows.md]}
     >
-      <Icon name="arrow-left" size={18} rawColor={palettes.light.text} />
+      <Icon name="arrow-left" size={20} rawColor={palettes.light.onImageInk} />
     </PressableScale>
   );
 }
+
+/** Push transitions shared by every stack: an iOS-style parallax slide. */
+export const stackOptions: NativeStackNavigationOptions = {
+  animation: 'ios_from_right',
+  animationDuration: 320,
+  gestureEnabled: true,
+  fullScreenGestureEnabled: true,
+};
 
 /**
  * Recipe screen header: transparent over the photo, no title (the recipe
@@ -44,6 +52,7 @@ const styles = StyleSheet.create({
     borderRadius: SIZE / 2,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: palettes.light.surface,
+    // Always white: it sits on a photo in both themes.
+    backgroundColor: palettes.light.onImage,
   },
 });

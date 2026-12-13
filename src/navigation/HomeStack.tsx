@@ -2,14 +2,14 @@ import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { HomeScreen } from '@/features/meals/screens/HomeScreen';
 import { DetailsScreen } from '@/features/meals/screens/DetailsScreen';
-import { detailsOptions } from './detailsOptions';
+import { detailsOptions, stackOptions } from './detailsOptions';
 import type { HomeStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<HomeStackParamList>();
 
 export function HomeStack() {
   return (
-    <Stack.Navigator>
+    <Stack.Navigator screenOptions={stackOptions}>
       <Stack.Screen
         name="Home"
         component={HomeScreen}

@@ -2,7 +2,7 @@ import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { FavouritesScreen } from '@/features/favourites/screens/FavouritesScreen';
 import { DetailsScreen } from '@/features/meals/screens/DetailsScreen';
-import { detailsOptions } from './detailsOptions';
+import { detailsOptions, stackOptions } from './detailsOptions';
 import type { FavouritesStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<FavouritesStackParamList>();
@@ -10,7 +10,7 @@ const Stack = createNativeStackNavigator<FavouritesStackParamList>();
 /** Favourites gets its own stack so Details opens without leaving the tab. */
 export function FavouritesStack() {
   return (
-    <Stack.Navigator>
+    <Stack.Navigator screenOptions={stackOptions}>
       <Stack.Screen
         name="Favourites"
         component={FavouritesScreen}
