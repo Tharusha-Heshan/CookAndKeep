@@ -1,7 +1,5 @@
 # AI usage
 
-> _Draft. Check every statement, add your own examples, and rewrite it in your own words before submitting._
-
 ## Tools used
 
 - **Claude Code (Claude Opus)** in the terminal, used as a pair programmer throughout the project.
@@ -14,7 +12,7 @@
 | Scaffolding | Created the RN CLI project and installed libraries | Created the GitHub repo and connected the remote myself |
 | Feature code | Generated the first version of each feature (auth, navigation, home, details, favourites, notes/photo, dark mode) | Reviewed each feature commit, ran the app on the emulator, asked for changes |
 | Tests | Wrote Jest tests and Maestro flows | Ran them and checked they test real behaviour |
-| Docs | Drafted README and this file | Rewrote "Key decisions" in my own words |
+| Docs | Drafted README and this file | Reviewed and edited them |
 
 ## Cases where the AI's output was corrected or changed
 
@@ -31,7 +29,9 @@
    - Jest could not parse Immer's ES-module build used by Redux Toolkit. `transformIgnorePatterns` was extended.
    - The photo feature originally stored the full file path. It now stores only the **file name**, because on iOS the app's documents path changes between installs.
 
-5. _(Add at least one change **you** made after reviewing the code, e.g. a validation rule, a wording change, a layout fix on your device, and explain why.)_
+5. **Notes are no longer deleted when you un-favourite a recipe.** In the AI's first version, the note and photos were stored inside the favourite. So if I removed a recipe from favourites, my note and photos were deleted with it. When I tested this, it felt wrong: a note like "less chilli next time" is about the recipe, not about whether it's in my favourites right now. I asked for notes to be moved into their own slice (`features/notes/notesSlice.ts`). Now any recipe can have a note and up to 5 photos, removing a favourite keeps them, and notes saved by the old version are moved across automatically.
+
+6. **I removed the number badge on the Favourites tab.** The AI added a badge showing how many favourites I had. Using the app, it didn't tell me anything useful and made the tab bar look cluttered, so I had it removed from `src/navigation/AppTabs.tsx`. The count is still shown inside the Favourites screen and on Profile.
 
 ## How I made sure I understand the code
 
