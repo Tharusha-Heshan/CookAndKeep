@@ -1,6 +1,6 @@
 import React from 'react';
-import { FlatList, Pressable, StyleSheet } from 'react-native';
-import { AppText } from '@/components/ui';
+import { FlatList, StyleSheet } from 'react-native';
+import { AppText, PressableScale } from '@/components/ui';
 import { MIN_TOUCH, useTheme } from '@/theme';
 import type { Category } from '../types';
 
@@ -8,10 +8,24 @@ interface Props {
   categories: Category[];
   selected?: string;
   onSelect: (name: string) => void;
+  /** Side padding inside the scroll area, so chips can scroll edge to edge. */
+  inset?: number;
 }
 
-/** Horizontally scrolling category filter. */
-export function CategoryChips({ categories, selected, onSelect }: Props) {
+/** Visible chip height; hitSlop keeps the touch target at 48dp. */
+const CHIP_HEIGHT = 36;
+const SLOP = {
+  top: (MIN_TOUCH - CHIP_HEIGHT) / 2,
+  bottom: (MIN_TOUCH - CHIP_HEIGHT) / 2,
+};
+
+/** Horizontally scrolling category filter. The selected one turns red. */
+export function CategoryChips({
+  categories,
+  selected,
+  onSelect,
+  inset = 0,
+}: Props) {
   const { colors, spacing, radius } = useTheme();
 
   return (
@@ -20,24 +34,24 @@ export function CategoryChips({ categories, selected, onSelect }: Props) {
       data={categories}
       keyExtractor={c => c.id}
       showsHorizontalScrollIndicator={false}
-      contentContainerStyle={{ gap: spacing.sm, paddingVertical: spacing.xs }}
+      contentContainerStyle={{ gap: spacing.sm, paddingHorizontal: inset }}
       renderItem={({ item }) => {
         const active = item.name === selected;
         return (
-          <Pressable
+          <PressableScale
             testID={`category-${item.name}`}
             onPress={() => onSelect(item.name)}
+            hitSlop={SLOP}
             accessibilityRole="button"
             accessibilityState={{ selected: active }}
             accessibilityLabel={`${item.name} recipes`}
-            style={({ pressed }) => [
+            style={[
               styles.chip,
               {
-                backgroundColor: active ? colors.primary : colors.surface,
+                backgroundColor: active ? colors.primary : 'transparent',
                 borderColor: active ? colors.primary : colors.border,
-                borderRadius: radius.pill,
+                borderRadius: radius.md,
                 paddingHorizontal: spacing.lg,
-                opacity: pressed ? 0.8 : 1,
               },
             ]}
           >
@@ -47,7 +61,7 @@ export function CategoryChips({ categories, selected, onSelect }: Props) {
             >
               {item.name}
             </AppText>
-          </Pressable>
+          </PressableScale>
         );
       }}
     />
@@ -55,9 +69,5 @@ export function CategoryChips({ categories, selected, onSelect }: Props) {
 }
 
 const styles = StyleSheet.create({
-  chip: {
-    minHeight: MIN_TOUCH,
-    justifyContent: 'center',
-    borderWidth: 1,
-  },
+  chip: { height: CHIP_HEIGHT, justifyContent: 'center', borderWidth: 1 },
 });

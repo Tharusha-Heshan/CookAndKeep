@@ -3,6 +3,7 @@ import {
   parseIngredients,
   parseInstructions,
   parseTags,
+  splitStep,
   thumbnail,
   toMealDetail,
 } from '../utils/mappers';
@@ -85,5 +86,31 @@ describe('small helpers', () => {
       'https://x/y.jpg/medium',
     );
     expect(thumbnail('', 'small')).toBe('');
+  });
+});
+
+describe('splitStep', () => {
+  it('splits a short lead-in into a title', () => {
+    expect(splitStep('Cook the meat: Place the flank steak in a pot.')).toEqual(
+      { title: 'Cook the meat', body: 'Place the flank steak in a pot.' },
+    );
+  });
+
+  it('keeps a plain step whole', () => {
+    expect(splitStep('Preheat the oven to 180C.')).toEqual({
+      body: 'Preheat the oven to 180C.',
+    });
+  });
+
+  it('ignores colons inside a sentence', () => {
+    const text = 'Mix well. Then add: salt, pepper and oil.';
+    expect(splitStep(text)).toEqual({ body: text });
+  });
+
+  it('drops a leading step number', () => {
+    expect(splitStep('2. Bake: 30 minutes until golden.')).toEqual({
+      title: 'Bake',
+      body: '30 minutes until golden.',
+    });
   });
 });

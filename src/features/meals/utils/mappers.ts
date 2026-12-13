@@ -71,3 +71,22 @@ export const thumbnail = (
   url: string,
   size: 'preview' | 'small' | 'medium' | 'large',
 ) => (url ? `${url}/${size}` : url);
+
+export interface RecipeStep {
+  /** Short lead-in such as "Cook the meat", when the step has one. */
+  title?: string;
+  body: string;
+}
+
+/**
+ * Splits "Cook the meat: Place the steak…" into a title and the instruction,
+ * and drops leading numbers like "1." (the screen numbers steps itself).
+ * Only a short lead-in without sentence punctuation counts as a title.
+ */
+export function splitStep(text: string): RecipeStep {
+  const step = text.replace(/^\s*\d{1,2}[.)]\s+/, '').trim();
+  const match = /^([^:.!?]{2,48}):\s+([\s\S]+)$/.exec(step);
+  return match
+    ? { title: match[1].trim(), body: match[2].trim() }
+    : { body: step };
+}

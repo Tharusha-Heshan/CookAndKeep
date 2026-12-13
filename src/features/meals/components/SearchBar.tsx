@@ -21,9 +21,8 @@ export function SearchBar({
       style={[
         styles.row,
         {
-          backgroundColor: colors.surface,
-          borderColor: colors.border,
-          borderRadius: radius.pill,
+          backgroundColor: colors.surfaceAlt,
+          borderRadius: radius.md,
           paddingLeft: spacing.lg,
           gap: spacing.sm,
         },
@@ -60,7 +59,6 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1,
     minHeight: MIN_TOUCH,
   },
   input: { flex: 1, paddingVertical: 10 },
