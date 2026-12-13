@@ -6,6 +6,7 @@ import { bootstrapApp } from '@/app/bootstrap';
 import { useAppDispatch } from '@/app/hooks';
 import { store } from '@/app/store';
 import { useResolvedScheme } from '@/features/settings/hooks/useResolvedScheme';
+import { ToastProvider } from '@/components/ui';
 import { RootNavigator } from '@/navigation/RootNavigator';
 import { ThemeProvider } from '@/theme';
 
@@ -23,7 +24,9 @@ function AppContent() {
       <StatusBar
         barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'}
       />
-      <RootNavigator />
+      <ToastProvider>
+        <RootNavigator />
+      </ToastProvider>
     </ThemeProvider>
   );
 }

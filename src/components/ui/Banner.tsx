@@ -1,6 +1,7 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
-import { useTheme } from '@/theme';
+import { StyleSheet } from 'react-native';
+import Animated from 'react-native-reanimated';
+import { enterUp, useTheme } from '@/theme';
 import { AppText } from './AppText';
 import { Icon } from './Icon';
 
@@ -27,7 +28,8 @@ export function Banner({ tone, message, testID }: Props) {
       : 'info';
 
   return (
-    <View
+    <Animated.View
+      entering={enterUp()}
       testID={testID}
       accessibilityRole="alert"
       accessibilityLiveRegion="polite"
@@ -35,7 +37,11 @@ export function Banner({ tone, message, testID }: Props) {
         styles.row,
         {
           backgroundColor:
-            tone === 'error' ? colors.primarySoft : colors.surfaceAlt,
+            tone === 'error'
+              ? colors.primarySoft
+              : tone === 'success'
+              ? 'rgba(22,163,74,0.10)'
+              : colors.surfaceAlt,
           borderRadius: radius.md,
           padding: spacing.md,
           gap: spacing.sm,
@@ -44,7 +50,7 @@ export function Banner({ tone, message, testID }: Props) {
     >
       <Icon name={icon} rawColor={color} size={18} />
       <AppText style={styles.text}>{message}</AppText>
-    </View>
+    </Animated.View>
   );
 }
 

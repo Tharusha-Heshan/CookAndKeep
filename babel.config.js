@@ -11,5 +11,7 @@ module.exports = {
         alias: { '@': './src' },
       },
     ],
+    // Must stay last: compiles Reanimated worklets.
+    'react-native-worklets/plugin',
   ],
 };

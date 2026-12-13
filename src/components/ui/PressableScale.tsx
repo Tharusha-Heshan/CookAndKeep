@@ -1,17 +1,19 @@
-import React, { useRef } from 'react';
+import React from 'react';
 import {
-  Animated,
-  Easing,
   GestureResponderEvent,
   Pressable,
   PressableProps,
   StyleProp,
   ViewStyle,
 } from 'react-native';
-import { motion } from '@/theme';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+} from 'react-native-reanimated';
+import { spring } from '@/theme';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-const EASE_OUT = Easing.bezier(0.22, 1, 0.36, 1);
 
 interface Props extends Omit<PressableProps, 'style' | 'children'> {
   style?: StyleProp<ViewStyle>;
@@ -21,39 +23,36 @@ interface Props extends Omit<PressableProps, 'style' | 'children'> {
 }
 
 /**
- * Pressable that scales down slightly while held. Runs on the native UI
- * thread (useNativeDriver), so it stays smooth while JS is busy.
+ * Pressable that springs down slightly while held and back on release.
+ * The animation runs on the UI thread, so it stays smooth while JS works.
  */
 export function PressableScale({
   style,
   children,
-  pressedScale = 0.97,
+  pressedScale = 0.96,
   onPressIn,
   onPressOut,
   ...rest
 }: Props) {
-  const scale = useRef(new Animated.Value(1)).current;
+  const pressed = useSharedValue(0);
 
-  const animateTo = (toValue: number) =>
-    Animated.timing(scale, {
-      toValue,
-      duration: motion.press,
-      easing: EASE_OUT,
-      useNativeDriver: true,
-    }).start();
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: 1 - (1 - pressedScale) * pressed.value }],
+    opacity: 1 - 0.08 * pressed.value,
+  }));
 
   return (
     <AnimatedPressable
       {...rest}
       onPressIn={(e: GestureResponderEvent) => {
-        animateTo(pressedScale);
+        pressed.value = withSpring(1, spring.snappy);
         onPressIn?.(e);
       }}
       onPressOut={(e: GestureResponderEvent) => {
-        animateTo(1);
+        pressed.value = withSpring(0, spring.snappy);
         onPressOut?.(e);
       }}
-      style={[style, { transform: [{ scale }] }]}
+      style={[style, animatedStyle]}
     >
       {children}
     </AnimatedPressable>
