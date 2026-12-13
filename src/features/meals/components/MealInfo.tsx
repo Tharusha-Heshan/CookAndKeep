@@ -1,7 +1,15 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
+import Animated, {
+  interpolateColor,
+  ReduceMotion,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+  ZoomIn,
+} from 'react-native-reanimated';
 import { AppText, Button, Icon } from '@/components/ui';
-import { fonts, MIN_TOUCH, useTheme } from '@/theme';
+import { fonts, MIN_TOUCH, timing, useTheme } from '@/theme';
 import type { Ingredient, MealDetail } from '../types';
 import { splitStep } from '../utils/mappers';
 
@@ -42,6 +50,30 @@ function IngredientRow({
 }) {
   const { colors, spacing, radius } = useTheme();
   const ink = checked ? colors.textMuted : colors.text;
+  const on = useSharedValue(checked ? 1 : 0);
+  const bump = useSharedValue(1);
+
+  useEffect(() => {
+    on.value = withTiming(checked ? 1 : 0, timing());
+    if (checked) {
+      bump.value = 0.85;
+      bump.value = withTiming(1, timing());
+    }
+  }, [checked, on, bump]);
+
+  const box = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(
+      on.value,
+      [0, 1],
+      ['transparent', colors.primary],
+    ),
+    borderColor: interpolateColor(
+      on.value,
+      [0, 1],
+      [colors.textMuted, colors.primary],
+    ),
+    transform: [{ scale: bump.value }],
+  }));
 
   return (
     <Pressable
@@ -55,24 +87,21 @@ function IngredientRow({
           gap: spacing.md,
           borderTopWidth: first ? 0 : StyleSheet.hairlineWidth,
           borderTopColor: colors.border,
-          backgroundColor: pressed ? colors.surfaceAlt : 'transparent',
+          backgroundColor: pressed ? colors.primaryTint : 'transparent',
         },
       ]}
     >
-      <View
-        style={[
-          styles.checkbox,
-          {
-            borderRadius: radius.sm,
-            borderColor: checked ? colors.primary : colors.textMuted,
-            backgroundColor: checked ? colors.primary : 'transparent',
-          },
-        ]}
+      <Animated.View
+        style={[styles.checkbox, { borderRadius: radius.sm - 2 }, box]}
       >
         {checked ? (
-          <Icon name="check" size={14} rawColor={colors.onPrimary} />
+          <Animated.View
+            entering={ZoomIn.duration(180).reduceMotion(ReduceMotion.System)}
+          >
+            <Icon name="check" size={14} rawColor={colors.onPrimary} />
+          </Animated.View>
         ) : null}
-      </View>
+      </Animated.View>
       <AppText style={[styles.flex, { color: ink }, checked && styles.struck]}>
         {ingredient.name}
       </AppText>
@@ -132,12 +161,12 @@ export function MealInfo({ meal, afterMethod }: MealInfoProps) {
                 style={[
                   styles.tag,
                   {
-                    borderColor: colors.border,
-                    paddingHorizontal: spacing.sm,
+                    backgroundColor: colors.primaryTint,
+                    paddingHorizontal: spacing.md,
                   },
                 ]}
               >
-                <AppText variant="caption" color="textSecondary">
+                <AppText variant="caption" color="primaryText">
                   {t}
                 </AppText>
               </View>
@@ -193,7 +222,9 @@ export function MealInfo({ meal, afterMethod }: MealInfoProps) {
                   },
                 ]}
               >
-                <AppText style={[styles.stepNumber, { color: colors.primary }]}>
+                <AppText
+                  style={[styles.stepNumber, { color: colors.primaryText }]}
+                >
                   {stepNumber(i)}
                 </AppText>
                 <View style={[styles.flex, { gap: spacing.xs }]}>
@@ -243,9 +274,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap' },
   tag: {
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: 6,
-    paddingVertical: 2,
+    borderRadius: 999,
+    paddingVertical: 4,
   },
   sectionHeader: {
     flexDirection: 'row',
