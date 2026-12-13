@@ -18,7 +18,7 @@ export function Banner({ tone, message, testID }: Props) {
       ? colors.danger
       : tone === 'success'
       ? colors.success
-      : colors.primary;
+      : colors.textSecondary;
   const icon =
     tone === 'error'
       ? 'alert-circle'
@@ -34,8 +34,8 @@ export function Banner({ tone, message, testID }: Props) {
       style={[
         styles.row,
         {
-          borderColor: color,
-          backgroundColor: colors.surface,
+          backgroundColor:
+            tone === 'error' ? colors.primarySoft : colors.surfaceAlt,
           borderRadius: radius.md,
           padding: spacing.md,
           gap: spacing.sm,
@@ -49,6 +49,6 @@ export function Banner({ tone, message, testID }: Props) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'flex-start', borderWidth: 1 },
+  row: { flexDirection: 'row', alignItems: 'flex-start' },
   text: { flex: 1 },
 });

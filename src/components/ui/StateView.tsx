@@ -38,11 +38,11 @@ export function StateView(props: Props) {
 
       {props.kind === 'error' && (
         <>
-          <Icon name="wifi-off" size={40} color="textMuted" />
+          <Icon name="wifi-off" size={32} color="textMuted" />
           <AppText variant="subtitle">Something went wrong</AppText>
           <AppText color="textMuted" style={styles.center}>
             {props.message ??
-              'We couldn’t load this. Check your connection and try again.'}
+              'We couldn’t load this. Check your connection and try again'}
           </AppText>
           <Button title="Retry" icon="refresh-cw" onPress={props.onRetry} />
         </>
@@ -50,7 +50,7 @@ export function StateView(props: Props) {
 
       {props.kind === 'empty' && (
         <>
-          <Icon name={props.icon ?? 'inbox'} size={40} color="textMuted" />
+          <Icon name={props.icon ?? 'inbox'} size={32} color="textMuted" />
           <AppText variant="subtitle" style={styles.center}>
             {props.title}
           </AppText>

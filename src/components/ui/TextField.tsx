@@ -34,18 +34,20 @@ export function TextField({
   const borderColor = error
     ? colors.danger
     : focused
-    ? colors.primary
-    : colors.border;
+    ? colors.text
+    : 'transparent';
 
   return (
     <View style={{ gap: spacing.xs }}>
-      <AppText variant="label">{label}</AppText>
+      <AppText variant="label" color="textSecondary">
+        {label}
+      </AppText>
       <View
         style={[
           styles.inputRow,
           {
             borderColor,
-            backgroundColor: colors.surface,
+            backgroundColor: focused ? colors.surface : colors.surfaceAlt,
             borderRadius: radius.md,
             paddingLeft: spacing.md,
             gap: spacing.sm,
@@ -102,8 +104,8 @@ const styles = StyleSheet.create({
   inputRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1.5,
-    minHeight: MIN_TOUCH + 4,
+    borderWidth: 1,
+    minHeight: MIN_TOUCH,
   },
   input: { flex: 1, paddingVertical: 10 },
 });

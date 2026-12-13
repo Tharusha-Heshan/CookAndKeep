@@ -1,7 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   ActivityIndicator,
-  Pressable,
   StyleProp,
   StyleSheet,
   View,
@@ -10,7 +9,14 @@ import {
 import { MIN_TOUCH, useTheme } from '@/theme';
 import { AppText } from './AppText';
 import { Icon, IconName } from './Icon';
+import { PressableScale } from './PressableScale';
 
+/**
+ * primary:   red fill, the one main action on a screen
+ * secondary: raised neutral fill, text colour
+ * ghost:     hairline outline, for Cancel and other quiet actions
+ * danger:    hairline outline in red, for destructive actions
+ */
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 
 interface Props {
@@ -35,53 +41,56 @@ export function Button({
   testID,
 }: Props) {
   const { colors, spacing, radius } = useTheme();
+  const [pressed, setPressed] = useState(false);
   const isDisabled = disabled || loading;
 
-  const background: Record<Variant, string> = {
-    primary: colors.primary,
+  const fill: Record<Variant, string> = {
+    primary: pressed ? colors.primaryPressed : colors.primary,
     secondary: colors.surfaceAlt,
-    ghost: 'transparent',
+    ghost: pressed ? colors.surfaceAlt : 'transparent',
+    danger: pressed ? colors.primarySoft : 'transparent',
+  };
+  const ink: Record<Variant, string> = {
+    primary: colors.onPrimary,
+    secondary: colors.text,
+    ghost: colors.text,
     danger: colors.danger,
   };
-  const foreground =
-    variant === 'primary' || variant === 'danger'
-      ? colors.onPrimary
-      : colors.primary;
+  const outlined = variant === 'ghost' || variant === 'danger';
 
   return (
-    <Pressable
+    <PressableScale
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={title}
       accessibilityState={{ disabled: isDisabled, busy: loading }}
       onPress={onPress}
+      onPressIn={() => setPressed(true)}
+      onPressOut={() => setPressed(false)}
       disabled={isDisabled}
-      style={({ pressed }) => [
+      style={[
         styles.base,
         {
-          backgroundColor:
-            pressed && variant === 'primary'
-              ? colors.primaryPressed
-              : background[variant],
+          backgroundColor: fill[variant],
           borderRadius: radius.md,
-          paddingHorizontal: spacing.lg,
-          opacity: isDisabled ? 0.6 : pressed ? 0.85 : 1,
+          paddingHorizontal: spacing.xl,
+          opacity: isDisabled ? 0.5 : 1,
         },
-        variant === 'ghost' && { borderWidth: 1, borderColor: colors.border },
+        outlined && { borderWidth: 1, borderColor: colors.border },
         style,
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={foreground} />
+        <ActivityIndicator color={ink[variant]} />
       ) : (
         <View style={[styles.row, { gap: spacing.sm }]}>
-          {icon && <Icon name={icon} rawColor={foreground} size={18} />}
-          <AppText variant="label" style={{ color: foreground }}>
+          {icon && <Icon name={icon} rawColor={ink[variant]} size={18} />}
+          <AppText variant="label" style={{ color: ink[variant] }}>
             {title}
           </AppText>
         </View>
       )}
-    </Pressable>
+    </PressableScale>
   );
 }
 
