@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AppText, Banner, Button, Screen, TextField } from '@/components/ui';
+import { AppText, Banner, Button, TextField } from '@/components/ui';
 import type { IconName } from '@/components/ui';
 import type { AuthScreenProps } from '@/navigation/types';
 import { getErrorMessage } from '@/services/http/errors';
-import { useTheme } from '@/theme';
+import { enterUp, useTheme } from '@/theme';
 import { useRegisterMutation } from '../api/authApi';
+import { AuthLayout } from '../components/AuthLayout';
 import { RegisterFormValues, registerSchema } from '../schemas';
 
 type FieldConfig = {
@@ -85,50 +87,71 @@ export function RegisterScreen({ navigation }: AuthScreenProps<'Register'>) {
   };
 
   return (
-    <Screen scroll edges={['bottom']} contentStyle={{ gap: spacing.lg }}>
-      <AppText color="textSecondary">
-        Create an account to start saving recipes, notes and photos.
-      </AppText>
-      {serverError ? <Banner tone="error" message={serverError} /> : null}
-
-      {FIELDS.map(f => (
-        <Controller
-          key={f.name}
-          control={control}
-          name={f.name}
-          render={({ field: { onChange, onBlur, value } }) => (
-            <TextField
-              testID={`register-${f.name}`}
-              label={f.label}
-              icon={f.icon}
-              password={f.password}
-              keyboardType={f.keyboardType}
-              autoCapitalize={f.autoCapitalize ?? 'none'}
-              value={value}
-              onChangeText={onChange}
-              onBlur={onBlur}
-              error={errors[f.name]?.message}
-            />
-          )}
-        />
-      ))}
-
-      <AppText variant="caption" color="textMuted">
-        Passwords need at least 8 characters, including a letter and a number.
-      </AppText>
-      <View style={styles.actions}>
-        <Button
-          testID="register-submit"
-          title="Create account"
-          icon="user-plus"
-          loading={isSubmitting}
-          onPress={handleSubmit(onSubmit)}
-        />
+    <AuthLayout
+      title="Create account"
+      subtitle="Start saving recipes, notes and photos of your dishes."
+      onBack={() => navigation.goBack()}
+      footer={
+        <Animated.View entering={enterUp(FIELDS.length + 2)}>
+          <Button
+            testID="register-submit"
+            title="Create account"
+            icon="user-plus"
+            loading={isSubmitting}
+            onPress={handleSubmit(onSubmit)}
+          />
+        </Animated.View>
+      }
+    >
+      <View style={{ gap: spacing.lg }}>
+        {serverError ? <Banner tone="error" message={serverError} /> : null}
+        {GROUPS.map((group, g) => (
+          <View key={group.title} style={{ gap: spacing.md }}>
+            <AppText
+              variant="caption"
+              color="textMuted"
+              style={g > 0 ? { marginTop: spacing.md } : undefined}
+            >
+              {group.title}
+            </AppText>
+            {group.fields.map(f => (
+              <Animated.View key={f.name} entering={enterUp(f.order + 2)}>
+                <Controller
+                  control={control}
+                  name={f.name}
+                  render={({ field: { onChange, onBlur, value } }) => (
+                    <TextField
+                      testID={`register-${f.name}`}
+                      label={f.label}
+                      icon={f.icon}
+                      password={f.password}
+                      keyboardType={f.keyboardType}
+                      autoCapitalize={f.autoCapitalize ?? 'none'}
+                      value={value}
+                      onChangeText={onChange}
+                      onBlur={onBlur}
+                      error={errors[f.name]?.message}
+                    />
+                  )}
+                />
+              </Animated.View>
+            ))}
+          </View>
+        ))}
       </View>
-    </Screen>
+    </AuthLayout>
   );
 }
 
-const styles = StyleSheet.create({
-  actions: { marginTop: 4 },
-});
+/** Fields in three groups (name, account, password), in display order. */
+const GROUPS = [
+  { title: 'Your name', names: ['firstName', 'lastName'] },
+  { title: 'Account', names: ['username', 'email'] },
+  { title: 'Password', names: ['password', 'confirmPassword'] },
+].map(g => ({
+  title: g.title,
+  fields: g.names.map(n => {
+    const order = FIELDS.findIndex(f => f.name === n);
+    return { ...FIELDS[order], order };
+  }),
+}));

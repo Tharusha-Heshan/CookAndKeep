@@ -39,6 +39,7 @@ appId: com.cookandkeep
     visible:
       id: 'home-title'
     timeout: 15000
+- assertVisible: 'Hi, Emily.*'
 
 # Session survives a restart (token is in the Keychain/Keystore)
 - stopApp
