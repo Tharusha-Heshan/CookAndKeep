@@ -1,4 +1,4 @@
-# E2E: save a recipe, add a personal note, and check it persists after restart.
+# E2E: add a personal note to a recipe (no favourite needed) and check it persists after restart.
 # Run with: maestro test .maestro/favourite-note.yaml
 appId: com.cookandkeep
 ---
@@ -6,50 +6,54 @@ appId: com.cookandkeep
     clearState: true
     clearKeychain: true
 - tapOn:
-    id: "login-username"
-- inputText: "emilys"
+    id: 'login-username'
+- inputText: 'emilys'
 - tapOn:
-    id: "login-password"
-- inputText: "emilyspass"
+    id: 'login-password'
+- inputText: 'emilyspass'
 - hideKeyboard
 - tapOn:
-    id: "login-submit"
+    id: 'login-submit'
 - extendedWaitUntil:
-    visible: "Hi, Emily"
+    visible:
+      id: 'home-title'
     timeout: 15000
 
 # Open the first recipe in the default category
 - extendedWaitUntil:
     visible:
-      id: "meal-list"
+      id: 'meal-list'
     timeout: 15000
 - tapOn:
-    id: "meal-card-.*"
+    id: 'meal-card-.*'
     index: 0
 - extendedWaitUntil:
     visible:
-      id: "details-title"
+      id: 'details-title'
     timeout: 15000
 
 # Save it from the notes section and write a note
+# Notes don't need a favourite: write one straight away.
 - scrollUntilVisible:
     element:
-      id: "notes-locked"
+      id: 'note-add'
     direction: DOWN
-- tapOn: "Save to favourites"
 - tapOn:
-    id: "note-add"
-- inputText: "Less chilli next time"
+    id: 'note-add'
+- inputText: 'Less chilli next time'
 - hideKeyboard
 - tapOn:
-    id: "note-save"
-- assertVisible: "Less chilli next time"
+    id: 'note-save'
+- assertVisible: 'Less chilli next time'
 
 # Note survives an app restart and shows in the Favourites tab
 - stopApp
 - launchApp
 - extendedWaitUntil:
-    visible: "Hi, Emily"
+    visible:
+      id: 'home-title'
     timeout: 15000
-- tapOn: "Favourites"
-- assertVisible: "Less chilli next time"
+- tapOn: 'Favourites'
+- tapOn:
+    id: 'cookbook-tab-notes'
+- assertVisible: 'Less chilli next time'
