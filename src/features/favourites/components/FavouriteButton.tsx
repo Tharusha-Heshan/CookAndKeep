@@ -1,27 +1,32 @@
 import React from 'react';
-import { Pressable, StyleSheet } from 'react-native';
-import { Icon } from '@/components/ui';
+import { StyleSheet } from 'react-native';
+import { Icon, PressableScale } from '@/components/ui';
 import type { MealSummary } from '@/features/meals/types';
-import { MIN_TOUCH, useTheme } from '@/theme';
+import { MIN_TOUCH, palettes, useTheme } from '@/theme';
 import { useFavourite } from '../hooks/useFavourite';
 
 interface Props {
   meal: MealSummary;
 }
 
+/** Visible circle; hitSlop brings the touch area up to the 48dp minimum. */
+const SIZE = 36;
+const SLOP = (MIN_TOUCH - SIZE) / 2;
+
 /**
- * Heart toggle. Feather has no filled heart, so the saved state is shown with
- * a solid coloured circle behind a white heart.
+ * Heart toggle that sits on photos. Feather has no filled heart, so the
+ * saved state is a red circle behind a white heart.
  */
 export function FavouriteButton({ meal }: Props) {
-  const { colors } = useTheme();
+  const { colors, shadows } = useTheme();
   const { isFavourite, toggle } = useFavourite(meal);
 
   return (
-    <Pressable
+    <PressableScale
       testID={`favourite-toggle-${meal.id}`}
       onPress={toggle}
-      hitSlop={4}
+      hitSlop={SLOP}
+      pressedScale={0.9}
       accessibilityRole="button"
       accessibilityState={{ selected: isFavourite }}
       accessibilityLabel={
@@ -29,30 +34,31 @@ export function FavouriteButton({ meal }: Props) {
           ? `Remove ${meal.name} from favourites`
           : `Save ${meal.name} to favourites`
       }
-      style={({ pressed }) => [
+      style={[
         styles.button,
+        // White in both themes: it always sits on a photo.
         {
-          backgroundColor: isFavourite ? colors.primary : colors.surface,
-          borderColor: isFavourite ? colors.primary : colors.border,
-          opacity: pressed ? 0.75 : 1,
+          backgroundColor: isFavourite
+            ? colors.primary
+            : palettes.light.surface,
         },
+        shadows.sm,
       ]}
     >
       <Icon
         name="heart"
-        size={20}
-        rawColor={isFavourite ? colors.onPrimary : colors.text}
+        size={18}
+        rawColor={isFavourite ? colors.onPrimary : palettes.light.primary}
       />
-    </Pressable>
+    </PressableScale>
   );
 }
 
 const styles = StyleSheet.create({
   button: {
-    width: MIN_TOUCH,
-    height: MIN_TOUCH,
-    borderRadius: MIN_TOUCH / 2,
-    borderWidth: 1,
+    width: SIZE,
+    height: SIZE,
+    borderRadius: SIZE / 2,
     alignItems: 'center',
     justifyContent: 'center',
   },

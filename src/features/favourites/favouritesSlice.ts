@@ -40,32 +40,6 @@ const favouritesSlice = createSlice({
     favouriteRemoved(state, action: PayloadAction<string>) {
       delete state.items[action.payload];
     },
-
-    /* ---- Personal note & photo (only for saved favourites) ---- */
-    noteSaved(state, action: PayloadAction<{ id: string; note: string }>) {
-      const favourite = state.items[action.payload.id];
-      if (favourite) {
-        favourite.note = action.payload.note.trim();
-      }
-    },
-    noteDeleted(state, action: PayloadAction<string>) {
-      const favourite = state.items[action.payload];
-      if (favourite) {
-        delete favourite.note;
-      }
-    },
-    photoSet(state, action: PayloadAction<{ id: string; photoFile: string }>) {
-      const favourite = state.items[action.payload.id];
-      if (favourite) {
-        favourite.photoFile = action.payload.photoFile;
-      }
-    },
-    photoDeleted(state, action: PayloadAction<string>) {
-      const favourite = state.items[action.payload];
-      if (favourite) {
-        delete favourite.photoFile;
-      }
-    },
   },
   extraReducers: builder => {
     // Favourites belong to a user: clear them from memory on logout.
@@ -73,15 +47,8 @@ const favouritesSlice = createSlice({
   },
 });
 
-export const {
-  favouritesLoaded,
-  favouriteAdded,
-  favouriteRemoved,
-  noteSaved,
-  noteDeleted,
-  photoSet,
-  photoDeleted,
-} = favouritesSlice.actions;
+export const { favouritesLoaded, favouriteAdded, favouriteRemoved } =
+  favouritesSlice.actions;
 export default favouritesSlice.reducer;
 
 /* ---------- Selectors ---------- */
@@ -100,6 +67,3 @@ export const selectFavouriteById = (s: WithFavourites, id: string) =>
 export const selectFavouritesList = createSelector([selectItems], items =>
   Object.values(items).sort((a, b) => b.addedAt - a.addedAt),
 );
-
-export const selectFavouritesCount = (s: WithFavourites) =>
-  Object.keys(s.favourites.items).length;

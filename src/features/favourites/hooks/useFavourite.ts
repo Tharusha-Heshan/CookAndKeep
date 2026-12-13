@@ -4,25 +4,21 @@ import type { MealSummary } from '@/features/meals/types';
 import {
   favouriteAdded,
   favouriteRemoved,
-  selectFavouriteById,
+  selectIsFavourite,
 } from '../favouritesSlice';
-import { confirmRemoveFavourite } from '../utils/confirmRemove';
 
-/** Favourite state + toggle for one meal, shared by cards, Details and the list. */
+/**
+ * Favourite state + toggle for one meal, shared by cards, Details and the
+ * list. Removing a favourite never touches the user's notes or photos, so
+ * there is nothing to confirm.
+ */
 export function useFavourite(meal: MealSummary) {
   const dispatch = useAppDispatch();
-  const favourite = useAppSelector(s => selectFavouriteById(s, meal.id));
-  const isFavourite = favourite !== undefined;
+  const isFavourite = useAppSelector(s => selectIsFavourite(s, meal.id));
 
   const toggle = useCallback(() => {
-    if (favourite) {
-      confirmRemoveFavourite(favourite, () =>
-        dispatch(favouriteRemoved(meal.id)),
-      );
-    } else {
-      dispatch(favouriteAdded(meal));
-    }
-  }, [dispatch, favourite, meal]);
+    dispatch(isFavourite ? favouriteRemoved(meal.id) : favouriteAdded(meal));
+  }, [dispatch, isFavourite, meal]);
 
   return { isFavourite, toggle };
 }

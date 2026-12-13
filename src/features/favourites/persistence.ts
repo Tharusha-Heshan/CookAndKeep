@@ -19,9 +19,9 @@ const favouriteSchema = z.object({
   category: z.string().optional(),
   area: z.string().optional(),
   addedAt: z.number(),
-  note: z.string().optional(),
-  photoFile: z.string().optional(),
 });
+// Older versions also stored note/photoFile here. Zod drops unknown keys, so
+// they never reach the app; notes/persistence moves them to notes instead.
 
 export function serializeFavourites(items: Record<string, Favourite>): string {
   return JSON.stringify({ version: FAVOURITES_VERSION, items });
