@@ -18,9 +18,9 @@ Users sign in, browse recipes from [TheMealDB](https://www.themealdb.com/api.php
 | **Home** | Category chips, debounced search, responsive card grid (2–4 columns), pull-to-refresh, loading / error (Retry) / empty states. |
 | **Details** | Loads its own data by id: hero image, category/area/tags, ingredients, numbered method, YouTube/source links, favourite toggle. |
 | **Favourites** | Toggle from cards and Details, Favourites tab with remove, persisted per user in AsyncStorage, tab badge. |
-| **Twist: note & photo** | Validated note (max 280 chars) and a photo from camera or gallery on every favourite. Shown on Details and previewed in the list. Edit/remove both. Permission denial, "don't ask again" and missing camera are all handled. |
+| **Twist: note & photos** | Validated note (max 280 chars) and up to 5 photos from camera or gallery on any recipe, favourites included. Shown on Details and in the Favourites tab's Notes list. Edit/remove both. Permission denial, "don't ask again" and missing camera are all handled. |
 | **Bonus: dark mode** | Dark mode / "match device" switches on Profile, remembered after restart. |
-| **Quality** | TypeScript throughout, feature-based folders, ESLint with 0 errors/warnings, 54 Jest tests, 2 Maestro E2E flows. |
+| **Quality** | TypeScript throughout, feature-based folders, ESLint with 0 errors, 71 Jest tests, 2 Maestro E2E flows. |
 
 ## Screenshots
 
@@ -69,7 +69,7 @@ npm run ios
 ```
 src/
   app/            store, typed hooks, listener middleware, bootstrap thunk
-  components/ui/  shared UI kit: AppText, Button, IconButton, TextField, StateView, Screen, Banner, Icon
+  components/ui/  shared UI kit: AppText, Button, IconButton, TextField, StateView, Screen, Banner, Icon, PageHeader, PressableScale
   hooks/          shared hooks (debounce, responsive grid columns)
   navigation/     navigators + typed param lists + navigation theme
   services/       infrastructure: secure storage (Keychain), AsyncStorage wrapper, HTTP error helpers
@@ -77,8 +77,8 @@ src/
   features/
     auth/         authApi (RTK Query), authSlice, thunks, Zod schemas, Login/Register screens
     meals/        mealsApi (RTK Query), mappers, MealCard/CategoryChips/SearchBar, Home/Details screens
-    favourites/   favouritesSlice, persistence, listeners, FavouriteButton/Row, Favourites screen
-    notes/        twist: permissions, photo picker & files, note editor, PersonalNotesSection
+    favourites/   favouritesSlice, persistence, listeners, FavouriteButton, CookbookRow, Favourites screen
+    notes/        twist: notesSlice + storage, permissions, photo picker & files, note editor, PersonalNotesSection
     settings/     settingsSlice (theme), persistence, Profile screen
 ```
 
@@ -112,10 +112,10 @@ Tokens go **only** into the Keychain/Keystore through `react-native-keychain` (`
 Code is grouped by feature (`auth`, `meals`, `favourites`, `notes`, `settings`) rather than by type (all screens together, all reducers together). Everything needed to understand or change "favourites" is in one folder. Cross-cutting pieces (UI kit, theme tokens, storage wrappers) live outside `features/`.
 
 ### 4. How the twist (note & photo) works
-- Notes and photos are stored **inside the favourite entry**, so they persist and are removed together with it. Removing a favourite that has a note or photo asks for confirmation first.
+- Notes and photos live in their **own slice** (`features/notes/notesSlice.ts`), separate from favourites, and are saved per user under `cookandkeep:notes:<userId>`. This means any recipe can have a note (a favourite always can), and un-favouriting a recipe doesn't delete what the user wrote. Each note stores a small snapshot of the meal, so the Notes list works offline. Notes from older versions, which were kept on favourites, are moved over once on first load.
 - The image picker returns a file in a temporary cache that the OS may clear, so the photo is **copied into the app's documents folder**.
 - Only the **file name** is saved, not the full path, because the iOS app container path changes between installs/updates. The full URI is rebuilt when the photo is displayed.
-- A listener deletes the old file when a photo is replaced or removed, or when its favourite is removed, so no orphan files are left behind.
+- A listener deletes the file when a photo is removed, or when the reducer rejects a new photo because the 5-photo limit is reached, so no orphan files are left behind.
 - **Permissions:** `check` first, then `request` only if still askable. *Denied* → an explanation with "Try again". *Blocked* (don't ask again / iOS denied once) → a message with **Open Settings**. *Unavailable* (no camera) → a suggestion to use the gallery. On Android 13+ the gallery uses the system Photo Picker, which needs no permission. On Android 12 and below, `READ_EXTERNAL_STORAGE` is requested.
 
 ### 5. Favourites are per user
@@ -125,7 +125,7 @@ Favourites are saved under `cookandkeep:favourites:<userId>` and loaded when a s
 
 ## Testing
 
-- **Jest (54 tests)**: Zod validation rules, API error messages, TheMealDB mappers, favourites reducer/selectors (including note & photo), persistence parsing, permission flow, photo file naming, note validation, theme settings, and an **integration test** of the real store and listeners with mocked storage.
+- **Jest (71 tests)**: Zod validation rules, API error messages, TheMealDB mappers, favourites reducer/selectors (including note & photo), persistence parsing, permission flow, photo file naming, note validation, theme settings, and an **integration test** of the real store and listeners with mocked storage.
 - **Maestro**: `.maestro/login.yaml` (validation → wrong password → login → restart keeps session → logout) and `.maestro/favourite-note.yaml` (save recipe → add note → restart → note still there).
 
 ```bash
