@@ -1,9 +1,11 @@
+<p align="center"><img src="docs/logo.png" width="360" alt="Cook &amp; Keep logo"></p>
+
 # Cook & Keep
 
 **Discover recipes, save your favourites and keep your own notes and photos of how they turned out.**
 
 Cook & Keep is a React Native (CLI) discovery app built for IN3210 Assignment 2.
-Users sign in, browse recipes from [TheMealDB](https://www.themealdb.com/api.php) by category or name, open full recipe details and save favourites. The **twist feature** lets them attach a short personal note and a photo (camera or gallery) to any favourite. Both persist across restarts and can be edited or removed.
+Users sign in, browse recipes from [TheMealDB](https://www.themealdb.com/api.php) by category or name, open full recipe details and save favourites. The **twist feature** lets them attach a short personal note and up to 5 photos (camera or gallery) to any recipe, whether or not it's a favourite. Both persist across restarts, are shown on Details and can be edited or removed.
 
 > Demo account: **`emilys` / `emilyspass`** (DummyJSON)
 
@@ -20,27 +22,87 @@ Users sign in, browse recipes from [TheMealDB](https://www.themealdb.com/api.php
 | **Favourites** | Toggle from cards and Details, Favourites tab with remove, persisted per user in AsyncStorage. |
 | **Twist: note & photos** | Validated note (max 280 chars) and up to 5 photos from camera or gallery on any recipe, favourites included. Shown on Details and in the Favourites tab's Notes list. Edit/remove both. Permission denial, "don't ask again" and missing camera are all handled. |
 | **Bonus: dark mode** | Dark mode / "match device" switches on Profile, remembered after restart. |
+| **Motion** | Smooth, eased Reanimated animations: the favourite heart, tab bar, list changes, toasts and the Details header. They follow the device's reduce-motion setting. |
 | **Quality** | TypeScript throughout, feature-based folders, ESLint with 0 errors, 71 Jest tests, 2 Maestro E2E flows. |
 
 ## Screenshots
 
+Taken on an Android emulator (API 37) with the demo account.
+
+**Launch and sign-in**
+
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/login.png" width="220" alt="Login screen"><br><b>Login</b></td>
-    <td align="center"><img src="docs/screenshots/home.png" width="220" alt="Home screen with recipe cards"><br><b>Home</b></td>
-    <td align="center"><img src="docs/screenshots/details.png" width="220" alt="Recipe details screen"><br><b>Details</b></td>
+    <td align="center"><img src="docs/screenshots/splash.png" width="200" alt="Brand-red launch screen with the pot-bookmark mark"><br><b>Launch screen</b></td>
+    <td align="center"><img src="docs/screenshots/login.png" width="200" alt="Login screen with the red brand band"><br><b>Login</b></td>
+    <td align="center"><img src="docs/screenshots/login-errors.png" width="200" alt="Login form showing required-field errors"><br><b>Login: validation</b></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/favourites.png" width="220" alt="Favourites tab"><br><b>Favourites</b></td>
-    <td align="center"><img src="docs/screenshots/twist-note-photo.png" width="220" alt="Personal note and photos on Details"><br><b>Twist: note &amp; photos</b></td>
-    <td align="center"><img src="docs/screenshots/twist-notes-list.png" width="220" alt="Notes list in the Favourites tab"><br><b>Twist: Notes list</b></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/screenshots/dark-mode.png" width="220" alt="Profile in dark mode"><br><b>Bonus: dark mode</b></td>
+    <td align="center"><img src="docs/screenshots/register.png" width="200" alt="Create account screen with grouped fields"><br><b>Register</b></td>
     <td></td>
     <td></td>
   </tr>
 </table>
+
+**Discover**
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/home.png" width="200" alt="Home screen with greeting, search and recipe cards"><br><b>Home</b></td>
+    <td align="center"><img src="docs/screenshots/search.png" width="200" alt="Focused search showing suggestions and categories"><br><b>Search suggestions</b></td>
+    <td align="center"><img src="docs/screenshots/details.png" width="200" alt="Recipe details with photo hero and bottom actions"><br><b>Details</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/details-scrolled.png" width="200" alt="Details scrolled, title moved into the top bar"><br><b>Details: ingredients</b></td>
+    <td></td>
+    <td></td>
+  </tr>
+</table>
+
+**Twist: your note and photos**
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/twist-note-photo.png" width="200" alt="Personal note and photos card on Details"><br><b>Note &amp; photos</b></td>
+    <td align="center"><img src="docs/screenshots/note-editor.png" width="200" alt="Editing a personal note with character counter"><br><b>Editing a note</b></td>
+    <td align="center"><img src="docs/screenshots/twist-notes-list.png" width="200" alt="Notes list in the cookbook tab"><br><b>Notes list</b></td>
+  </tr>
+</table>
+
+**Favourites and profile**
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/favourites.png" width="200" alt="Saved recipes in My cookbook"><br><b>My cookbook</b></td>
+    <td align="center"><img src="docs/screenshots/undo-toast.png" width="200" alt="Removed recipe toast with Undo"><br><b>Remove with Undo</b></td>
+    <td align="center"><img src="docs/screenshots/profile.png" width="200" alt="Profile with initials avatar, stats and appearance settings"><br><b>Profile</b></td>
+  </tr>
+</table>
+
+**Bonus: dark mode**
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/dark-home.png" width="200" alt="Home screen in dark mode"><br><b>Home</b></td>
+    <td align="center"><img src="docs/screenshots/dark-favourites.png" width="200" alt="My cookbook in dark mode"><br><b>My cookbook</b></td>
+    <td align="center"><img src="docs/screenshots/dark-notes.png" width="200" alt="Note and photos card in dark mode"><br><b>Note &amp; photos</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/dark-mode.png" width="200" alt="Profile in dark mode"><br><b>Profile</b></td>
+    <td></td>
+    <td></td>
+  </tr>
+</table>
+
+---
+
+## Demo video
+
+The video has two parts: the app flow (about 1 minute), then a narrated code walkthrough (about 2 minutes).
+
+**Watch it here:** _add the video link_
+
+The walkthrough script, with the file and lines shown for each topic, is in [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
 
 ---
 
@@ -78,6 +140,17 @@ npm run ios
 | `npm run e2e` | Maestro flows in `.maestro/` (needs [Maestro](https://maestro.mobile.dev) and a running app) |
 | `npm run format` | Prettier |
 
+### Windows: "path too long" build errors
+
+If the Android build fails with errors about paths longer than 260 characters, the project folder is too deep. Either move it to a short path (for example `C:\dev\CookAndKeep`), or map it to a drive letter for the build only:
+
+```powershell
+subst K: "C:\path\to\CookAndKeep"
+cd K:\android; .\gradlew assembleDebug
+```
+
+Start Metro from the real folder, not from the `K:` drive.
+
 ---
 
 ## Project structure
@@ -85,13 +158,14 @@ npm run ios
 ```
 src/
   app/            store, typed hooks, listener middleware, bootstrap thunk
-  components/ui/  shared UI kit: AppText, Button, IconButton, TextField, StateView, Screen, Banner, Icon, PageHeader, PressableScale
+  components/ui/  shared UI kit: AppText, Avatar, Banner, Button, Icon, IconButton, Logo, PageHeader, PressableScale,
+                  Screen, SegmentedControl, Skeleton, StateView, TextField, Toast
   hooks/          shared hooks (debounce, responsive grid columns)
-  navigation/     navigators + typed param lists + navigation theme
+  navigation/     navigators, custom TabBar, typed param lists, navigation theme
   services/       infrastructure: secure storage (Keychain), AsyncStorage wrapper, HTTP error helpers
-  theme/          design tokens (colours, spacing, typography, radius) + ThemeProvider
+  theme/          design tokens (colours, spacing, typography, radius), motion presets, ThemeProvider
   features/
-    auth/         authApi (RTK Query), authSlice, thunks, Zod schemas, Login/Register screens
+    auth/         authApi (RTK Query), authSlice, thunks, Zod schemas, AuthLayout, Login/Register screens
     meals/        mealsApi (RTK Query), mappers, MealCard/CategoryChips/SearchBar, Home/Details screens
     favourites/   favouritesSlice, persistence, listeners, FavouriteButton, CookbookRow, Favourites screen
     notes/        twist: notesSlice + storage, permissions, photo picker & files, note editor, PersonalNotesSection
@@ -147,8 +221,8 @@ Favourites are saved under `cookandkeep:favourites:<userId>` and loaded when the
 
 ## Testing
 
-- **Jest (71 tests)**: Zod validation rules, API error messages, TheMealDB mappers, favourites reducer/selectors (including note & photo), persistence parsing, permission flow, photo file naming, note validation, theme settings, and an **integration test** of the real store and listeners with mocked storage.
-- **Maestro**: `.maestro/login.yaml` (validation → wrong password → login → restart keeps session → logout) and `.maestro/favourite-note.yaml` (save recipe → add note → restart → note still there).
+- **Jest (71 tests)**: Zod validation rules, API error messages, TheMealDB mappers, favourites reducer/selectors, notes reducer (note text, photo limit), persistence parsing, permission flow, photo file naming, note validation, theme settings, and an **integration test** of the real store and listeners with mocked storage.
+- **Maestro**: `.maestro/login.yaml` (validation → wrong password → login → restart keeps session → logout) and `.maestro/favourite-note.yaml` (open a recipe → add a note without saving it as a favourite → restart → note still there).
 
 ```bash
 npm run check
@@ -156,11 +230,12 @@ npm run check
 
 ## Known limitations
 
-- DummyJSON does not store new users, so after registering you must sign in with a demo account. The app explains this after sign-up.
+- DummyJSON does not store new users, so after registering you must sign in with a demo account. After sign-up the app returns to Login with a confirmation banner.
 - Favourites, notes and photos are stored on the device only (there is no backend sync).
 - TheMealDB's free API has no pagination, so each category loads in one request.
 
 ## Credits
 
 - Recipes: [TheMealDB](https://www.themealdb.com) · Auth: [DummyJSON](https://dummyjson.com) · Icons: [Feather](https://feathericons.com)
+- Display font: [Fraunces](https://github.com/undercasetype/Fraunces) by The Fraunces Project Authors, under the SIL Open Font License 1.1 (`assets/fonts/OFL.txt`)
 - See [AI_USAGE.md](AI_USAGE.md) for how AI tools were used.
