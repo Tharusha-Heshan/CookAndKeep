@@ -1,24 +1,28 @@
-# Demo video outline (about 8–10 minutes)
+# Demo video outline (3 minutes max)
 
-## Part 1: App flow (about 4 min)
+The brief allows **at most 3 minutes**: about 1 minute of app flow, then about 2 minutes of narrated code walkthrough. Rehearse once with a timer. Before recording, close other apps on the emulator so Android doesn't kill the app for lack of memory.
 
-1. **Launch → Login.** Tap **Sign in** with an empty form to show the validation messages. Try a wrong password to show the server error. Then sign in with `emilys / emilyspass`.
-2. **Register.** Open "Create an account", show the field validation (email, password rules, passwords don't match), submit, and show the redirect with the success banner.
-3. **Home.** Show the greeting with your name, switch category chips, search "chicken", search nonsense to show the empty state. Turn on airplane mode and pull to refresh to show the error state, turn it off and tap **Retry**. Rotate the device or use a tablet emulator to show the grid adapting.
-4. **Details.** Show the ingredients and method, then tap the heart in the header.
-5. **Twist.** In "My note & photo": write a note, take a photo, then *deny* camera permission once (explanation + Try again). Choose a photo from the gallery. Edit the note, change the photo, remove the photo.
-6. **Favourites tab.** Show the badge, the photo thumbnail and note preview. Remove a favourite that has a note to show the confirmation.
-7. **Restart the app.** Still signed in; favourites, note and photo are all still there.
-8. **Profile.** Toggle dark mode, restart, and show it's remembered. Log out.
+## Part 1: App flow (about 1 min, in the order the brief asks for)
 
-## Part 2: Code walkthrough (about 5 min)
+1. **Login (10 s).** Tap **Sign in** on the empty form to show the validation messages, then sign in with `emilys / emilyspass`. Point out the user's name on Home/Profile.
+2. **List (10 s).** Home: switch a category chip, type a quick search.
+3. **Details → add favourite (10 s).** Open a recipe and tap the heart in the header.
+4. **Restart the app (10 s).** Swipe the app away from recent apps and reopen it. You're still signed in and the recipe is still in **Favourites**.
+5. **Twist (20 s).** On Details, in "My note & photos": write a short note and save it. Add a photo: deny the camera permission once to show the explanation, then add one from the gallery. Show it in the Favourites tab → **Notes** list.
+6. **Bonus (5 s, optional).** Profile: toggle dark mode.
 
-1. **Folder structure:** `src/features/*`, `components/ui`, `theme/tokens.ts`.
-2. **Theme tokens and UI kit:** `theme/tokens.ts`, `IconButton` (48 dp touch targets), `StateView`.
-3. **Navigation:** `navigation/types.ts` (typed params; Details gets only `mealId`), `RootNavigator` (auth vs app flow).
-4. **Auth:** `auth/schemas.ts` (Zod), `LoginScreen` (react-hook-form `Controller`), `authThunks.ts` (sign in → Keychain → favourites → tabs; restore + refresh), `services/secureStorage.ts`.
-5. **RTK Query:** `meals/api/mealsApi.ts`, `utils/mappers.ts`, and how `HomeScreen` uses `currentData` / `isError` / `refetch` for the states.
-6. **Favourites persistence:** `favouritesSlice.ts`, `listeners.ts` (save on change), `persistence.ts` (versioned, validated).
-7. **Twist:** `notes/services/permissionLogic.ts` + `permissions.ts`, `photoPicker.ts`, `photoFiles.ts` (copy to documents, store the file name), `notes/listeners.ts` (file cleanup), `PersonalNotesSection.tsx`.
-8. **Dark mode:** `settingsSlice.ts`, `bootstrap.ts` (loaded before the splash ends), `useResolvedScheme`.
-9. **Quality:** run `npm run check` (tsc + ESLint + 54 tests). Show a Maestro flow running, and the git history (`git log --oneline`).
+## Part 2: Code walkthrough & technical explanation (about 2 min, narrated)
+
+Say which library you used and open the file where it's used:
+
+1. **Structure (10 s):** `src/features/*` (one folder per feature), `components/ui`, `theme/tokens.ts` (colours, spacing, typography in one place, Feather icons through `components/ui/Icon.tsx`).
+2. **Navigation (15 s):** React Navigation. `navigation/types.ts` has typed params (Details only gets `mealId`). `RootNavigator.tsx` switches between the auth flow and the tabs.
+3. **Auth (20 s):** react-hook-form + Zod in `auth/schemas.ts` and `LoginScreen.tsx`. DummyJSON login in `authApi.ts`. The token goes into the Keychain/Keystore in `services/secureStorage.ts` (react-native-keychain), never AsyncStorage.
+4. **State & API (20 s):** Redux Toolkit + RTK Query. `meals/api/mealsApi.ts` (TheMealDB). `HomeScreen.tsx` uses `isLoading` / `isError` / `refetch` for the loading, error-with-retry and empty states.
+5. **Persistence (15 s):** `favouritesSlice.ts`, plus the listener middleware in `favourites/listeners.ts` that saves to AsyncStorage on every change.
+6. **Twist (30 s):**
+   - `notes/notesSlice.ts`: separate from favourites, up to 5 photos.
+   - `services/permissionLogic.ts` + `permissions.ts`: denied, blocked → Open Settings, no camera.
+   - `services/photoFiles.ts`: copies the photo into the documents folder and stores only the file name.
+   - `notes/listeners.ts`: saves notes and deletes removed photo files.
+7. **Testing (10 s):** run `npm test` (71 Jest tests) and show `.maestro/login.yaml`.
