@@ -17,14 +17,30 @@ Users sign in, browse recipes from [TheMealDB](https://www.themealdb.com/api.php
 | **Navigation** | Separate auth flow and app flow, bottom tabs (Discover, Favourites, Profile), Home → Details and Favourites → Details stacks. All route params are typed; Details receives only `mealId`. |
 | **Home** | Category chips, debounced search, responsive card grid (2–4 columns), pull-to-refresh, loading / error (Retry) / empty states. |
 | **Details** | Loads its own data by id: hero image, category/area/tags, ingredients, numbered method, YouTube/source links, favourite toggle. |
-| **Favourites** | Toggle from cards and Details, Favourites tab with remove, persisted per user in AsyncStorage, tab badge. |
+| **Favourites** | Toggle from cards and Details, Favourites tab with remove, persisted per user in AsyncStorage. |
 | **Twist: note & photos** | Validated note (max 280 chars) and up to 5 photos from camera or gallery on any recipe, favourites included. Shown on Details and in the Favourites tab's Notes list. Edit/remove both. Permission denial, "don't ask again" and missing camera are all handled. |
 | **Bonus: dark mode** | Dark mode / "match device" switches on Profile, remembered after restart. |
 | **Quality** | TypeScript throughout, feature-based folders, ESLint with 0 errors, 71 Jest tests, 2 Maestro E2E flows. |
 
 ## Screenshots
 
-_Add screenshots here (Login, Home, Details with note & photo, Favourites, Profile in dark mode)._
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/login.png" width="220" alt="Login screen"><br><b>Login</b></td>
+    <td align="center"><img src="docs/screenshots/home.png" width="220" alt="Home screen with recipe cards"><br><b>Home</b></td>
+    <td align="center"><img src="docs/screenshots/details.png" width="220" alt="Recipe details screen"><br><b>Details</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/favourites.png" width="220" alt="Favourites tab"><br><b>Favourites</b></td>
+    <td align="center"><img src="docs/screenshots/twist-note-photo.png" width="220" alt="Personal note and photos on Details"><br><b>Twist: note &amp; photos</b></td>
+    <td align="center"><img src="docs/screenshots/twist-notes-list.png" width="220" alt="Notes list in the Favourites tab"><br><b>Twist: Notes list</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/dark-mode.png" width="220" alt="Profile in dark mode"><br><b>Bonus: dark mode</b></td>
+    <td></td>
+    <td></td>
+  </tr>
+</table>
 
 ---
 
@@ -100,26 +116,32 @@ Screen ──dispatch──▶ thunk / RTK Query ──▶ API (TheMealDB, Dummy
 
 ## Key decisions
 
-> _Draft. Rewrite each point in your own words before submitting; the brief requires your own explanation._
+### 1. I used RTK Query for API calls and plain slices for app state
+All the TheMealDB and DummyJSON requests go through RTK Query. I chose it because every query already gives me `isLoading`, `isError`, `currentData` and `refetch`, and those are exactly what I need for the loading, error-with-retry and empty states. It also caches results, so going back to a category or reopening a recipe doesn't send the request again. With thunks I would have had to write the `pending/fulfilled/rejected` handling myself for every call.
 
-### 1. RTK Query for API data, slices + listener middleware for app state
-TheMealDB and DummyJSON calls use RTK Query. Each endpoint gives `isLoading`, `isError`, `currentData` and `refetch` for free, which map directly onto the loading / error-with-retry / empty states the brief asks for. Results are cached by argument, so switching back to a category or reopening a recipe needs no new request. Writing the same logic by hand with thunks would have meant a lot of repeated `pending/fulfilled/rejected` code. Thunks are still used where several steps must happen in order (sign in → Keychain → load favourites → show tabs). Persistence is done in listener middleware: one listener reacts to any favourite/note/photo action and saves, instead of every screen remembering to save.
+I still use thunks where things have to happen in a fixed order, like login: sign in, save the token to the Keychain, load the user's favourites and notes, then show the tabs. Saving to storage happens in the listener middleware. One listener watches for favourite or note changes and saves them, so no screen has to remember to save.
 
-### 2. Secure session storage, split from normal storage
-Tokens go **only** into the Keychain/Keystore through `react-native-keychain` (`WHEN_UNLOCKED_THIS_DEVICE_ONLY`). AsyncStorage holds only non-sensitive data: favourites, notes and the theme. On launch the app reads the session from the Keychain and opens straight away with the saved profile. It then checks the token against `/auth/me` in the background. If the token has expired it tries the refresh token once, and if that fails it signs the user out. Network errors are ignored, so the app still opens offline.
+### 2. The token only goes in the Keychain
+The brief says AsyncStorage isn't safe for tokens, so the session is saved with `react-native-keychain` (Keychain on iOS, Keystore on Android). AsyncStorage only holds things that aren't secret: favourites, notes and the theme.
 
-### 3. Feature-based folders
-Code is grouped by feature (`auth`, `meals`, `favourites`, `notes`, `settings`) rather than by type (all screens together, all reducers together). Everything needed to understand or change "favourites" is in one folder. Cross-cutting pieces (UI kit, theme tokens, storage wrappers) live outside `features/`.
+When the app starts, it reads the session from the Keychain and opens straight away with the saved profile. Then it checks the token with `/auth/me` in the background. If the token has expired, it tries the refresh token once, and if that fails too, it logs the user out. If there's no internet it just carries on, so the app still opens offline.
 
-### 4. How the twist (note & photo) works
-- Notes and photos live in their **own slice** (`features/notes/notesSlice.ts`), separate from favourites, and are saved per user under `cookandkeep:notes:<userId>`. This means any recipe can have a note (a favourite always can), and un-favouriting a recipe doesn't delete what the user wrote. Each note stores a small snapshot of the meal, so the Notes list works offline. Notes from older versions, which were kept on favourites, are moved over once on first load.
-- The image picker returns a file in a temporary cache that the OS may clear, so the photo is **copied into the app's documents folder**.
-- Only the **file name** is saved, not the full path, because the iOS app container path changes between installs/updates. The full URI is rebuilt when the photo is displayed.
-- A listener deletes the file when a photo is removed, or when the reducer rejects a new photo because the 5-photo limit is reached, so no orphan files are left behind.
-- **Permissions:** `check` first, then `request` only if still askable. *Denied* → an explanation with "Try again". *Blocked* (don't ask again / iOS denied once) → a message with **Open Settings**. *Unavailable* (no camera) → a suggestion to use the gallery. On Android 13+ the gallery uses the system Photo Picker, which needs no permission. On Android 12 and below, `READ_EXTERNAL_STORAGE` is requested.
+### 3. Folders are grouped by feature
+I put the code in `features/` folders (`auth`, `meals`, `favourites`, `notes`, `settings`) instead of one folder for all screens and another for all reducers. When I want to change favourites, everything for it (API, slice, components, screens, tests) is in one place. Things that every feature shares, like the UI components, theme tokens and storage helpers, are outside `features/`. I also kept pure logic (mappers, Zod schemas, storage parsing, the permission decision) in files without native imports, so I could unit test them easily.
 
-### 5. Favourites are per user
-Favourites are saved under `cookandkeep:favourites:<userId>` and loaded when a session starts, before the tabs appear. On logout they are cleared from memory but kept on the device, so another account on the same phone never sees someone else's notes and photos.
+### 4. How my twist (notes & photos) works
+- **Notes have their own slice.** At first notes were stored inside the favourite, so un-favouriting a recipe deleted the note and photos. I didn't want that, so I moved them to `features/notes/notesSlice.ts`. They're saved per user under `cookandkeep:notes:<userId>`. Any recipe can have a note now, and removing a favourite keeps it. Each note keeps a small copy of the meal's name and image, so the Notes list works without internet. Notes saved by the old version are moved across once, the first time they load.
+- **Photos are copied.** The image picker gives back a file in a temporary cache, and the OS can delete that, so I copy the photo into the app's documents folder.
+- **Only the file name is saved.** On iOS the app's folder path can change after an update or reinstall, so a saved full path could break. I store just the file name and build the full path when showing the photo.
+- **Old files get cleaned up.** When a photo is removed, a listener deletes its file. It also deletes the new file if the note already has the maximum of 5 photos, so no unused files are left behind.
+- **Permissions:** the app checks the permission first and only asks if it's still allowed to ask.
+  - If the user says no, it explains why it needs the permission and shows "Try again".
+  - If the user chose "don't ask again" (or denied on iOS), it shows an **Open Settings** button.
+  - If there's no camera, it suggests using the gallery.
+  - On Android 13+ the gallery uses the system Photo Picker, which doesn't need a permission. On Android 12 and below it asks for `READ_EXTERNAL_STORAGE`.
+
+### 5. Favourites belong to each user
+Favourites are saved under `cookandkeep:favourites:<userId>` and loaded when the user logs in, before the tabs show. On logout I clear them from memory but keep them on the device. That way, if a different account logs in on the same phone, it never sees the first user's favourites, notes or photos.
 
 ---
 
