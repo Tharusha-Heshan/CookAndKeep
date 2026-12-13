@@ -7,9 +7,13 @@ import { sessionStarted, signedOut } from '@/features/auth/authSlice';
 import {
   favouriteAdded,
   favouriteRemoved,
-  noteSaved,
-  photoSet,
 } from '@/features/favourites/favouritesSlice';
+import {
+  noteSaved,
+  photoAdded,
+  photoRemoved,
+} from '@/features/notes/notesSlice';
+import { notesKey, parseNotes } from '@/features/notes/persistence';
 import {
   favouritesKey,
   parseFavourites,
@@ -44,30 +48,57 @@ const meal = { id: '52772', name: 'Curry', thumb: 'c.jpg' };
 /** Lets async listener effects finish. */
 const flush = () => new Promise<void>(resolve => setImmediate(resolve));
 
-const lastSavedFavourites = () => {
+const lastSaved = (prefix: string) => {
   const calls = setItem.mock.calls.filter(([key]) =>
-    String(key).startsWith('cookandkeep:favourites:'),
+    String(key).startsWith(prefix),
   );
-  const [key, value] = calls[calls.length - 1];
+  return calls[calls.length - 1] as [string, string];
+};
+const lastSavedFavourites = () => {
+  const [key, value] = lastSaved('cookandkeep:favourites:');
   return { key, items: parseFavourites(value) };
+};
+const lastSavedNotes = () => {
+  const [key, value] = lastSaved('cookandkeep:notes:');
+  return { key, items: parseNotes(value) };
 };
 
 describe('store listeners', () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it('saves favourites (with notes) under the signed-in user', async () => {
+  it('saves favourites under the signed-in user', async () => {
     const store = setupStore();
     store.dispatch(sessionStarted({ token: 't', user }));
     store.dispatch(favouriteAdded(meal));
-    store.dispatch(noteSaved({ id: meal.id, note: 'Add lime' }));
     await flush();
 
     const saved = lastSavedFavourites();
     expect(saved.key).toBe(favouritesKey(7));
-    expect(saved.items[meal.id]).toMatchObject({
-      name: 'Curry',
-      note: 'Add lime',
-    });
+    expect(saved.items[meal.id]).toMatchObject({ name: 'Curry' });
+  });
+
+  it('saves a note for a recipe that is not a favourite', async () => {
+    const store = setupStore();
+    store.dispatch(sessionStarted({ token: 't', user }));
+    store.dispatch(noteSaved({ meal, text: 'Add lime' }));
+    await flush();
+
+    const saved = lastSavedNotes();
+    expect(saved.key).toBe(notesKey(7));
+    expect(saved.items[meal.id]).toMatchObject({ text: 'Add lime' });
+    expect(store.getState().favourites.items).toEqual({});
+  });
+
+  it('keeps notes when the favourite is removed', async () => {
+    const store = setupStore();
+    store.dispatch(sessionStarted({ token: 't', user }));
+    store.dispatch(favouriteAdded(meal));
+    store.dispatch(noteSaved({ meal, text: 'Add lime' }));
+    store.dispatch(favouriteRemoved(meal.id));
+    await flush();
+
+    expect(store.getState().notes.items[meal.id]?.text).toBe('Add lime');
+    expect(deletePhotoFile).not.toHaveBeenCalled();
   });
 
   it('does not write anything when nobody is signed in', async () => {
@@ -78,21 +109,29 @@ describe('store listeners', () => {
     expect(setItem).not.toHaveBeenCalled();
   });
 
-  it('deletes the old photo file when a photo is replaced or the favourite removed', async () => {
+  it('deletes a photo file when the photo is removed', async () => {
     const store = setupStore();
     store.dispatch(sessionStarted({ token: 't', user }));
-    store.dispatch(favouriteAdded(meal));
-    store.dispatch(photoSet({ id: meal.id, photoFile: 'old.jpg' }));
+    store.dispatch(photoAdded({ meal, photoFile: 'a.jpg' }));
     await flush();
     expect(deletePhotoFile).not.toHaveBeenCalled();
 
-    store.dispatch(photoSet({ id: meal.id, photoFile: 'new.jpg' }));
+    store.dispatch(photoRemoved({ id: meal.id, photoFile: 'a.jpg' }));
     await flush();
-    expect(deletePhotoFile).toHaveBeenCalledWith('old.jpg');
+    expect(deletePhotoFile).toHaveBeenCalledWith('a.jpg');
+  });
 
-    store.dispatch(favouriteRemoved(meal.id));
+  it('deletes the copied file of a photo over the limit of five', async () => {
+    const store = setupStore();
+    store.dispatch(sessionStarted({ token: 't', user }));
+    for (let i = 1; i <= 6; i++) {
+      store.dispatch(photoAdded({ meal, photoFile: `p${i}.jpg` }));
+    }
     await flush();
-    expect(deletePhotoFile).toHaveBeenCalledWith('new.jpg');
+
+    expect(store.getState().notes.items[meal.id]?.photos).toHaveLength(5);
+    expect(deletePhotoFile).toHaveBeenCalledTimes(1);
+    expect(deletePhotoFile).toHaveBeenCalledWith('p6.jpg');
   });
 
   it('remembers the dark mode choice', async () => {

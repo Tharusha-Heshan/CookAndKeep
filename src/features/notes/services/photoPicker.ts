@@ -7,7 +7,7 @@ import {
 import { ensurePhotoPermission, PhotoSource } from './permissions';
 
 export type PickResult =
-  | { status: 'picked'; uri: string }
+  | { status: 'picked'; uris: string[] }
   | { status: 'cancelled' }
   | { status: 'denied' }
   | { status: 'blocked' }
@@ -19,12 +19,17 @@ const OPTIONS: CameraOptions & ImageLibraryOptions = {
   quality: 0.7,
   maxWidth: 1600,
   maxHeight: 1600,
-  selectionLimit: 1,
   saveToPhotos: false,
 };
 
-/** Asks for permission if needed, then opens the camera or gallery. */
-export async function pickPhoto(source: PhotoSource): Promise<PickResult> {
+/**
+ * Asks for permission if needed, then opens the camera (one photo) or the
+ * gallery (up to `limit` photos at once).
+ */
+export async function pickPhotos(
+  source: PhotoSource,
+  limit: number,
+): Promise<PickResult> {
   const permission = await ensurePhotoPermission(source);
   if (permission !== 'granted') {
     return { status: permission };
@@ -33,7 +38,10 @@ export async function pickPhoto(source: PhotoSource): Promise<PickResult> {
   const response =
     source === 'camera'
       ? await launchCamera(OPTIONS)
-      : await launchImageLibrary(OPTIONS);
+      : await launchImageLibrary({
+          ...OPTIONS,
+          selectionLimit: Math.max(1, limit),
+        });
 
   if (response.didCancel) {
     return { status: 'cancelled' };
@@ -50,8 +58,11 @@ export async function pickPhoto(source: PhotoSource): Promise<PickResult> {
       message: response.errorMessage ?? 'The photo could not be loaded.',
     };
   }
-  const uri = response.assets?.[0]?.uri;
-  return uri
-    ? { status: 'picked', uri }
+  const uris = (response.assets ?? [])
+    .map(a => a.uri)
+    .filter((u): u is string => Boolean(u))
+    .slice(0, Math.max(1, limit));
+  return uris.length > 0
+    ? { status: 'picked', uris }
     : { status: 'error', message: 'No photo was returned.' };
 }

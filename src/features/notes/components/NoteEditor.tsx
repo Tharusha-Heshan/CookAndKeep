@@ -35,7 +35,7 @@ export function NoteEditor({ initialNote = '', onSave, onCancel }: Props) {
           <TextField
             testID="note-input"
             label="Your note"
-            placeholder="e.g. Used half the chilli – the kids loved it!"
+            placeholder="e.g. Used half the chilli, the kids loved it"
             multiline
             autoCapitalize="sentences"
             autoFocus
